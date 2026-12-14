@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zapata Cine · TaquillApp</title>
+<style>
+:root{
+  --brand:#141414;        /* Zapata negro (logo) */
+  --brand-900:#000000;
+  --brand-700:#262626;
+  --brand-500:#4a4a4a;
+  --brand-300:#a3a3a3;
+  --brand-100:#ececec;
+  --brand-50:#f6f6f6;
+  --ink:#111111;
+  --muted:#5f5f5f;
+  --line:#e2e2e2;
+  --white:#ffffff;
+  --ok:#1f8a5b;
+  --radius:18px;
+  --shadow:0 10px 30px -12px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--white);line-height:1.5;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Header ---------- */
+header.top{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:72px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}
+.brand img{height:24px;width:auto;filter:brightness(0)}
+.brand .x{color:var(--brand-300);font-weight:300;font-size:22px}
+.brand .ta{font-weight:800;letter-spacing:-.02em;color:var(--brand);font-size:18px;line-height:1}
+.brand .ta small{display:block;font-weight:600;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+nav.links{margin-left:auto;display:flex;gap:26px;font-size:14.5px;font-weight:600}
+nav.links a{color:var(--ink);text-decoration:none;opacity:.8}
+nav.links a:hover{opacity:1;color:var(--brand)}
+.cart-btn{position:relative;display:flex;align-items:center;gap:8px;background:var(--brand);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;transition:background .2s}
+.cart-btn:hover{background:var(--brand-900)}
+.cart-btn .count{background:#fff;color:var(--brand);min-width:22px;height:22px;border-radius:999px;display:grid;place-items:center;font-size:12px;padding:0 6px}
+.cart-btn.bump{animation:bump .35s ease}
+@keyframes bump{50%{transform:scale(1.08)}}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;background:var(--brand);color:#fff}
+.hero::before{content:"";position:absolute;inset:auto -10% -60% -10%;height:120%;background:radial-gradient(60% 50% at 50% 100%,rgba(255,255,255,.14),transparent 70%)}
+.hero .mark{position:absolute;right:-60px;bottom:-60px;height:440px;width:auto;opacity:.06;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-top:72px;padding-bottom:110px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:.02em}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:#9fe3c4;box-shadow:0 0 0 4px rgba(159,227,196,.25)}
+.hero h1{font-size:clamp(38px,5.4vw,64px);line-height:1.02;letter-spacing:-.035em;font-weight:800;margin:22px 0 18px}
+.hero h1 em{font-style:normal;color:var(--brand-100);display:block}
+.hero p.lead{font-size:18.5px;max-width:540px;color:rgba(255,255,255,.86)}
+.hero .ctas{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 26px;border-radius:999px;font-weight:700;font-size:15.5px;text-decoration:none;transition:transform .15s,background .2s,box-shadow .2s}
+.btn:active{transform:translateY(1px)}
+.btn-light{background:#fff;color:var(--brand)}
+.btn-light:hover{box-shadow:0 8px 24px -8px rgba(0,0,0,.4)}
+.btn-ghost{border:1.5px solid rgba(255,255,255,.5);color:#fff}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-900)}
+.btn-primary[disabled]{opacity:.45;cursor:not-allowed}
+.btn-outline{border:1.5px solid var(--line);color:var(--ink);background:#fff}
+.btn-outline:hover{border-color:var(--brand);color:var(--brand)}
+.hero .chains{display:flex;gap:10px;align-items:center;margin-top:34px;font-size:13px;color:rgba(255,255,255,.75)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:13px}
+
+/* hero visual: big discount + ticket */
+.hero-visual{position:relative;height:420px}
+.big-off{position:absolute;right:0;top:0;width:250px;height:250px;border-radius:50%;background:#fff;color:var(--brand);display:grid;place-items:center;text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);transform:rotate(-8deg);z-index:2}
+.big-off .k1{font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.big-off .k2{font-size:76px;font-weight:900;letter-spacing:-.05em;line-height:.9}
+.big-off .k2 sup{font-size:34px;vertical-align:top;position:relative;top:10px}
+.big-off .k3{font-size:16px;font-weight:700}
+.ticket{position:absolute;left:0;bottom:10px;width:360px;max-width:92%;background:#fff;color:var(--ink);border-radius:16px;display:grid;grid-template-columns:1fr 92px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);transform:rotate(4deg)}
+.ticket .main{padding:20px 22px}
+.ticket .stub{border-left:2px dashed var(--line);display:grid;place-items:center;position:relative}
+.ticket .stub::before,.ticket .stub::after{content:"";position:absolute;left:-11px;width:20px;height:20px;border-radius:50%;background:var(--brand)}
+.ticket .stub::before{top:-10px}.ticket .stub::after{bottom:-10px}
+.ticket .lbl{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.ticket .folio{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:21px;font-weight:700;color:var(--brand);letter-spacing:.06em;margin:4px 0 12px}
+.ticket .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.ticket .row b{color:var(--ink)}
+.qr{width:62px;height:62px;display:grid;grid-template-columns:repeat(9,1fr);gap:1px}
+.qr i{background:var(--brand)}
+.qr i.o{background:transparent}
+
+/* ---------- Band ---------- */
+.band{background:var(--brand-900);color:#fff}
+.band .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.band .it{padding:26px 22px;border-right:1px solid rgba(255,255,255,.12)}
+.band .it:last-child{border-right:0}
+.band b{display:block;font-size:26px;letter-spacing:-.02em}
+.band span{font-size:13.5px;color:rgba(255,255,255,.72)}
+
+/* ---------- Sections ---------- */
+section{padding:96px 0}
+.sec-head{max-width:720px;margin-bottom:44px}
+.kicker{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--brand-500)}
+.sec-head h2{font-size:clamp(30px,3.6vw,44px);letter-spacing:-.03em;line-height:1.08;margin:10px 0 14px;color:var(--brand-900)}
+.sec-head p{color:var(--muted);font-size:17px}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
+.step{position:relative;background:var(--brand-50);border:1px solid var(--line);border-radius:var(--radius);padding:28px 24px 26px}
+.step .n{width:44px;height:44px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;margin-bottom:18px}
+.step h3{font-size:18px;letter-spacing:-.01em;margin-bottom:6px;color:var(--brand-900)}
+.step p{font-size:14.5px;color:var(--muted)}
+.step svg{position:absolute;right:20px;top:26px;width:30px;height:30px;stroke:var(--brand-300);fill:none;stroke-width:1.8}
+
+/* catalog */
+#catalogo{background:var(--brand-50);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cat-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{padding:9px 18px;border-radius:999px;font-weight:700;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--brand);color:#fff}
+.cat-bar .note{margin-left:auto;font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.card .top{position:relative;height:128px;padding:16px 18px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.card .top::after{content:"";position:absolute;right:-30px;bottom:-60px;width:180px;height:180px;border-radius:50%;border:26px solid rgba(255,255,255,.09)}
+.card .chain{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+.card .fmt{font-size:28px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.card .off{position:absolute;right:14px;top:14px;background:#fff;color:var(--brand);font-weight:900;font-size:13px;padding:5px 10px;border-radius:999px;z-index:1}
+.card .body{padding:18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.card h3{font-size:16.5px;color:var(--brand-900);letter-spacing:-.01em}
+.card .desc{font-size:13.5px;color:var(--muted);flex:1}
+.price{display:flex;align-items:baseline;gap:10px}
+.price .now{font-size:28px;font-weight:900;color:var(--brand);letter-spacing:-.03em}
+.price .was{font-size:14px;color:var(--muted);text-decoration:line-through}
+.price .save{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--ok)}
+.card .act{display:flex;gap:10px;align-items:center}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;height:42px}
+.qty button{width:36px;height:40px;font-size:18px;font-weight:700;color:var(--brand)}
+.qty span{min-width:22px;text-align:center;font-weight:700}
+.add{flex:1;height:42px;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;font-size:14px;transition:background .2s}
+.add:hover{background:var(--brand-900)}
+.add.done{background:var(--ok)}
+
+/* savings calculator */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;background:var(--brand);color:#fff;border-radius:28px;padding:48px;position:relative;overflow:hidden}
+.calc::after{content:"";position:absolute;right:-120px;top:-120px;width:360px;height:360px;border-radius:50%;border:50px solid rgba(255,255,255,.06)}
+.calc h2{font-size:clamp(28px,3.2vw,40px);letter-spacing:-.03em;line-height:1.1;margin:10px 0 12px}
+.calc .kicker{color:var(--brand-100)}
+.calc p{color:rgba(255,255,255,.8)}
+.calc label{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin:18px 0 8px}
+.calc input[type=range]{width:100%;accent-color:#fff}
+.calc .res{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:30px;position:relative;z-index:1}
+.calc .res .v{font-size:60px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.calc .res small{display:block;margin-top:8px;color:rgba(255,255,255,.75);font-size:14px}
+
+/* benefits */
+.ben{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.ben .b{border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.ben .ic{width:48px;height:48px;border-radius:14px;background:var(--brand-100);display:grid;place-items:center;margin-bottom:16px}
+.ben .ic svg{width:24px;height:24px;stroke:var(--brand);fill:none;stroke-width:2}
+.ben h3{font-size:17.5px;color:var(--brand-900);margin-bottom:6px}
+.ben p{font-size:14.5px;color:var(--muted)}
+
+/* faq */
+.faq{max-width:820px}
+.faq details{border-bottom:1px solid var(--line);padding:20px 0}
+.faq summary{list-style:none;cursor:pointer;font-weight:700;font-size:17px;color:var(--brand-900);display:flex;justify-content:space-between;gap:20px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:24px;line-height:1;color:var(--brand);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin-top:10px;color:var(--muted);font-size:15.5px}
+
+/* footer */
+footer{background:var(--brand-900);color:rgba(255,255,255,.75);padding:48px 0 36px;font-size:13.5px}
+footer .wrap{display:flex;gap:30px;align-items:center;flex-wrap:wrap}
+footer img{height:24px;filter:brightness(0) invert(1)}
+footer .disc{flex-basis:100%;border-top:1px solid rgba(255,255,255,.12);padding-top:20px;font-size:12.5px;color:rgba(255,255,255,.55)}
+
+/* ---------- Drawer / Checkout ---------- */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(480px,100%);background:#fff;z-index:70;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 60px -20px rgba(0,0,0,.4)}
+.drawer.on{transform:none}
+.dr-head{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.dr-head h3{font-size:18px;color:var(--brand-900)}
+.dr-head .x{margin-left:auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--muted)}
+.dr-head .x:hover{background:var(--brand-50)}
+.stepper{display:flex;gap:6px;padding:14px 24px;border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted)}
+.stepper div{flex:1;text-align:center}
+.stepper div::before{content:"";display:block;height:4px;border-radius:4px;background:var(--line);margin-bottom:6px}
+.stepper div.on{color:var(--brand)}
+.stepper div.on::before{background:var(--brand)}
+.dr-body{flex:1;overflow:auto;padding:22px 24px}
+.dr-foot{padding:18px 24px;border-top:1px solid var(--line);background:var(--brand-50)}
+.line{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.line .sw{width:46px;height:46px;border-radius:12px;flex:none;display:grid;place-items:center;color:#fff;font-weight:900;font-size:12px}
+.line .info{flex:1;min-width:0}
+.line .info b{display:block;font-size:14.5px;color:var(--brand-900)}
+.line .info span{font-size:12.5px;color:var(--muted)}
+.line .rm{font-size:12px;color:var(--muted);text-decoration:underline}
+.empty{text-align:center;padding:60px 10px;color:var(--muted)}
+.empty b{display:block;color:var(--brand-900);font-size:18px;margin-bottom:6px}
+.tot{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:6px}
+.tot.big{font-size:20px;color:var(--brand-900);font-weight:900;margin:10px 0 14px}
+.tot .g{color:var(--ok);font-weight:700}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--brand-900);margin-bottom:6px}
+.field input,.field select{width:100%;height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;color:var(--ink);background:#fff}
+.field input:focus,.field select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-100)}
+.field .hint{font-size:12px;color:var(--muted);margin-top:5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pay-opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.pay-opt input{margin-top:4px;accent-color:var(--brand)}
+.pay-opt b{display:block;font-size:14.5px;color:var(--brand-900)}
+.pay-opt span{font-size:12.5px;color:var(--muted)}
+.pay-opt:has(input:checked){border-color:var(--brand);background:var(--brand-50)}
+.demo-tag{display:inline-block;background:#fff4d6;color:#7a5a00;font-size:11.5px;font-weight:800;letter-spacing:.06em;padding:4px 9px;border-radius:6px;text-transform:uppercase;margin-bottom:14px}
+.ok-hero{text-align:center;padding:6px 0 18px}
+.ok-hero .ck{width:64px;height:64px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:0 auto 14px;animation:pop .4s ease}
+.ok-hero .ck svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:3}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}}
+.ok-hero h4{font-size:22px;color:var(--brand-900);letter-spacing:-.02em}
+.ok-hero p{color:var(--muted);font-size:14px}
+.code{border:1.5px dashed var(--brand-300);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;background:var(--brand-50)}
+.code .qr{width:48px;height:48px;flex:none}
+.code .meta{flex:1;min-width:0}
+.code .meta span{font-size:12px;color:var(--muted);display:block}
+.code .meta b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;letter-spacing:.05em;color:var(--brand)}
+.code .cp{font-size:12.5px;font-weight:700;color:var(--brand);border:1px solid var(--brand-300);border-radius:999px;padding:6px 12px;background:#fff}
+.redeem{background:var(--brand);color:#fff;border-radius:14px;padding:18px;margin-top:16px;font-size:13.5px}
+.redeem b{display:block;font-size:15px;margin-bottom:8px}
+.redeem ol{padding-left:18px}
+.redeem li{margin:4px 0;color:rgba(255,255,255,.88)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);opacity:0;background:var(--brand-900);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;font-size:14px;z-index:90;transition:all .25s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---------- Responsive ---------- */
+@media (max-width:960px){
+  nav.links{display:none}
+  .cart-btn{margin-left:auto}
+  .hero .wrap{grid-template-columns:1fr;padding-top:48px;padding-bottom:90px}
+  .hero-visual{height:330px}
+  .big-off{width:190px;height:190px}.big-off .k2{font-size:56px}
+  .steps{grid-template-columns:1fr 1fr}
+  .band .wrap{grid-template-columns:1fr 1fr}
+  .band .it:nth-child(2){border-right:0}
+  .calc{grid-template-columns:1fr;padding:32px}
+  .ben{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .wrap{padding:0 16px}
+  .brand img{height:18px}.brand .ta{font-size:15px}.brand .ta small{display:none}
+  .cart-btn .lbl{display:none}
+  section{padding:64px 0}
+  .steps{grid-template-columns:1fr}
+  .hero-visual{height:300px}
+  .ticket{width:300px}
+  .cat-bar .note{margin-left:0}
+  .two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio" aria-label="Zapata × TaquillApp">
+      <img src="data:image/png;base64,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" alt="Zapata">
+      <span class="x">×</span>
+      <span class="ta">TaquillApp<small>para Empresas</small></span>
+    </a>
+    <nav class="links">
+      <a href="#como">Cómo funciona</a>
+      <a href="#catalogo">Catálogo</a>
+      <a href="#ahorro">Tu ahorro</a>
+      <a href="#faq">Preguntas</a>
+    </nav>
+    <button class="cart-btn" id="cartBtn" aria-label="Abrir carrito">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9a2 2 0 0 0 2-2V5h14v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2H5v-2a2 2 0 0 0-2-2z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg>
+      <span class="lbl">Mis folios</span>
+      <span class="count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<main id="inicio">
+<!-- HERO -->
+<section class="hero" style="padding:0">
+  <img class="mark" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEIAAAAkCAYAAAA9+eyvAAADAUlEQVR42sWay0tVURTGfx1NuJG9SHpAcZVKgqSihAors9JoEDRw1h8QNHDSvL8kmhU1iYLKumVmmhEYvQt6kPYSiehFpea9De4uHHTP+c4+63jW6Aw+1t58a61vr7U4s0qlEp5WC/QAOWAqBJcDjgAFwecxoDPCXxXQDxwW/K0DTrnvYoi/sWr8rQPYLGKfibijwFwBd1n0d9CREWV1QQIitom4PuCNgGsSSQA4LuL2irizSYhYIeK6Rdw+ETcCPBFw82ME62ISItSyuBSj1CyJbXP1H2WTQI8vEU1AXsCNAvcE3Bxgu3i2qg/tIu4m8N2XiA7jS+8CagTcFHDVuNS6AXyJaDdOY5XYAeCrgFsjZuy/0vUhIgfsNI6etT6o2fAOeORLhJrGw8BHAVfvIpip8AYplsUr4+ipwlsDtMbVMB8i1Itfz0hvdrhXKMqK09v+uETkgUYRe0GM3m7jF0gti0Hgsy8R6iEfgPsCbqsb3hS7kqbwBinpg5rGqkjeBj4JuOWu2YstvHGICFJI40afSxtkwxgw5EvEFjfIKFZIM40Nps3C/6Ks2oEYvbuSxvXirmAUuCPgqmIQez4JEZ0i7rSxvzMibg+wSMCNA+d8iVgFNGQ0HaplpvY3vY4MLyLUlHsJvDAeu5/OxEQcGEdPFTV1XvmGtuZbCaxNckeFiNmUtz1ZjN03gAlDf8OVMkwhogVtqTpBeb1vvjSZiWc4MCyLPuCHgGsAVhs2UtUWGRsYRs96KHoujvJ5YKGA+w1c8yViKbAhozZY9ac+6wNOfL2IUMviLfBY7P7ajDOs1UJvrIhQRa1FHLvHYyx29ltkmBUR1vrQC/wUcMuA9QLufdR+JIyITUCdcEgxhTbYuk2P3JYFBtG7BXwRcEuAjRkJ71ASIqybHjV6r9F/I1D3DyO+RNRS3idaRs9aeJuBxWL/MOhLRLPr2BS7K2DmAYeM9aFLxD1k2rY6rD2tNPWdoPLvNn9J7BcvswA4CfwCSiH+JtG31Q/cfBN1R2mx8wcXEKMPtEs/ogAAAABJRU5ErkJggg==" alt="" aria-hidden="true">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>Beneficio exclusivo para colaboradores Zapata</span>
+      <h1>El mejor precio para ir al cine, <em>siempre.</em></h1>
+      <p class="lead">Gracias a Zapata, obtienes folios y códigos de cine con <b>más de 50% de descuento</b> para canjear directamente en taquilla de Cinépolis y Cinemex. Con el soporte de TaquillApp para Empresas.</p>
+      <div class="ctas">
+        <a class="btn btn-light" href="#catalogo">Ver catálogo
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost" href="#como">¿Cómo funciona?</a>
+      </div>
+      <div class="chains">Válido en <span class="chip">Cinépolis</span><span class="chip">Cinemex</span></div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="big-off">
+        <div>
+          <div class="k1">Más de</div>
+          <div class="k2">50<sup>%</sup></div>
+          <div class="k3">de descuento</div>
+        </div>
+      </div>
+      <div class="ticket">
+        <div class="main">
+          <div class="lbl">Folio · Beneficio Zapata</div>
+          <div class="folio">ZPT-7Q4M-2XD9</div>
+          <div class="row"><span>Cadena</span><b>Cinépolis</b></div>
+          <div class="row"><span>Formato</span><b>Boleto 2D</b></div>
+          <div class="row"><span>Tu precio</span><b style="color:var(--brand)">$45 MXN</b></div>
+        </div>
+        <div class="stub"><div class="qr" data-seed="zapata"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="band">
+  <div class="wrap">
+    <div class="it"><b>+50%</b><span>de ahorro vs. precio de taquilla</span></div>
+    <div class="it"><b>2 cadenas</b><span>Cinépolis y Cinemex en todo México</span></div>
+    <div class="it"><b>Al instante</b><span>Recibe tus folios por correo</span></div>
+    <div class="it"><b>Soporte</b><span>TaquillApp para Empresas te acompaña</span></div>
+  </div>
+</div>
+
+<!-- COMO FUNCIONA -->
+<section id="como">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Cómo funciona</div>
+      <h2>De tu escritorio a la sala, en 4 pasos</h2>
+      <p>TaquillApp te entrega folios o códigos de cine. Tú los canjeas directamente en la taquilla de Cinépolis o Cinemex, como cualquier boleto.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="n">1</div>
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8M8 13h5"/></svg>
+        <h3>Elige tu beneficio</h3><p>Explora el catálogo Zapata: boletos 2D, 3D, salas premium y combos de dulcería.</p></div>
+      <div class="step"><div class="n">2</div>
+        <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+        <h3>Compra con precio Zapata</h3><p>Paga con tarjeta o con descuento vía nómina, según lo defina tu empresa.</p></div>
+      <div class="step"><div class="n">3</div>
+        <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
+        <h3>Recibe tus folios</h3><p>Te llegan al instante a tu correo corporativo, listos para usar.</p></div>
+      <div class="step"><div class="n">4</div>
+        <svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 0 2-2V5h14v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2H5v-2a2 2 0 0 0-2-2z"/></svg>
+        <h3>Canjea en el cine</h3><p>Presenta tu folio en taquilla de Cinépolis o Cinemex y elige película, horario y asiento.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CATALOGO -->
+<section id="catalogo">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Catálogo Zapata</div>
+      <h2>Más de 50% de descuento en cada folio</h2>
+      <p>Selecciona la cadena, agrega los folios que quieras y simula tu compra. Todos los precios son por folio, en pesos mexicanos.</p>
+    </div>
+    <div class="cat-bar">
+      <div class="seg" role="tablist" id="seg">
+        <button class="on" data-f="all">Todos</button>
+        <button data-f="Cinépolis">Cinépolis</button>
+        <button data-f="Cinemex">Cinemex</button>
+      </div>
+      <div class="seg" id="seg2">
+        <button class="on" data-t="all">Todo</button>
+        <button data-t="boleto">Boletos</button>
+        <button data-t="dulceria">Dulcería</button>
+      </div>
+      <span class="note">Precios ilustrativos para demostración</span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<!-- AHORRO -->
+<section id="ahorro">
+  <div class="wrap">
+    <div class="calc">
+      <div>
+        <div class="kicker">Calcula tu ahorro</div>
+        <h2>¿Cuánto ahorras al año con tu beneficio Zapata?</h2>
+        <p>Mueve los controles según tus visitas al cine y quién te acompaña.</p>
+        <label for="r1">Visitas al cine por mes <span id="v1">2</span></label>
+        <input type="range" id="r1" min="1" max="8" value="2">
+        <label for="r2">Personas por visita <span id="v2">3</span></label>
+        <input type="range" id="r2" min="1" max="6" value="3">
+      </div>
+      <div class="res">
+        <div style="font-size:14px;font-weight:700;opacity:.8;margin-bottom:10px">Ahorro estimado al año</div>
+        <div class="v" id="saveYear">$0</div>
+        <small id="saveDetail"></small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFICIOS -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Zapata + TaquillApp para Empresas</div>
+      <h2>Un beneficio simple, real y que sí se usa</h2>
+    </div>
+    <div class="ben">
+      <div class="b"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <h3>Ahorro inmediato</h3><p>Más de la mitad de descuento frente al precio de taquilla en cada folio, para ti y tu familia.</p></div>
+      <div class="b"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>Folios oficiales</h3><p>Códigos válidos que se canjean directamente en taquilla de Cinépolis y Cinemex en todo el país.</p></div>
+      <div class="b"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <h3>Soporte dedicado</h3><p>El equipo de TaquillApp para Empresas resuelve dudas de compra y canje para colaboradores Zapata.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="background:var(--brand-50);border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Preguntas frecuentes</div>
+      <h2>Todo lo que necesitas saber</h2>
+    </div>
+    <div class="faq">
+      <details open><summary>¿Qué recibo al comprar?</summary><p>Recibes un folio o código de cine por cada unidad comprada. TaquillApp no vende funciones específicas: tú eliges película, horario y asiento al canjear tu folio en el cine.</p></details>
+      <details><summary>¿Dónde canjeo mis folios?</summary><p>Directamente en la taquilla de Cinépolis o Cinemex, según la cadena del folio que adquiriste. Presenta el código impreso o en tu celular.</p></details>
+      <details><summary>¿Quién puede usar este beneficio?</summary><p>Todos los colaboradores de Zapata. Los folios pueden usarse para ti, tu familia o amigos.</p></details>
+      <details><summary>¿Los folios tienen vigencia?</summary><p>Sí. Cada folio indica su fecha de vigencia y condiciones de uso por formato (2D, 3D, salas premium o dulcería). Consúltalas antes de canjear.</p></details>
+      <details><summary>¿Qué hago si tengo un problema al canjear?</summary><p>Contacta al soporte de TaquillApp para Empresas con tu número de folio; te ayudamos a resolverlo lo antes posible.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="data:image/png;base64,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" alt="Zapata">
+    <div><b style="color:#fff">TaquillApp para Empresas</b><br>El mejor precio para ir al cine, siempre.</div>
+    <div class="disc">Demo ilustrativa preparada para Zapata. Los precios, folios y procesos de pago mostrados son simulados y no generan cargos ni códigos reales. Cinépolis y Cinemex son marcas de sus respectivos titulares; los folios se canjean directamente en sus taquillas.</div>
+  </div>
+</footer>
+
+<!-- DRAWER -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Compra de folios">
+  <div class="dr-head"><h3 id="drTitle">Mis folios</h3><button class="x" id="drClose" aria-label="Cerrar">×</button></div>
+  <div class="stepper" id="stepper"><div>Carrito</div><div>Tus datos</div><div>Pago</div><div>Folios</div></div>
+  <div class="dr-body" id="drBody"></div>
+  <div class="dr-foot" id="drFoot"></div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ CATÁLOGO (edita aquí precios y productos) ============ */
+const CATALOG = [
+  {id:"cp-2d",   chain:"Cinépolis", tipo:"boleto",   fmt:"2D",       name:"Boleto 2D Tradicional",  desc:"Sala tradicional, cualquier película en formato 2D.", was:95,  now:45},
+  {id:"cp-3d",   chain:"Cinépolis", tipo:"boleto",   fmt:"3D",       name:"Boleto 3D",              desc:"Función en formato 3D en sala tradicional.",       was:115, now:55},
+  {id:"cp-mxe",  chain:"Cinépolis", tipo:"boleto",   fmt:"Macro XE", name:"Boleto Macro XE",        desc:"Pantalla gigante y sonido envolvente.",             was:135, now:65},
+  {id:"cp-imax", chain:"Cinépolis", tipo:"boleto",   fmt:"IMAX",     name:"Boleto IMAX",            desc:"La experiencia IMAX en salas participantes.",       was:160, now:79},
+  {id:"cp-4dx",  chain:"Cinépolis", tipo:"boleto",   fmt:"4DX",      name:"Boleto 4DX",             desc:"Movimiento, viento y efectos sincronizados.",       was:185, now:89},
+  {id:"cp-vip",  chain:"Cinépolis", tipo:"boleto",   fmt:"VIP",      name:"Boleto Sala VIP",        desc:"Butacas reclinables y servicio a tu asiento.",      was:230, now:109},
+  {id:"cp-combo",chain:"Cinépolis", tipo:"dulceria", fmt:"Combo",    name:"Combo Palomitas + Refresco", desc:"Palomitas grandes y refresco grande.",          was:189, now:89},
+  {id:"cx-2d",   chain:"Cinemex",   tipo:"boleto",   fmt:"2D",       name:"Boleto 2D Tradicional",  desc:"Sala tradicional, cualquier película en formato 2D.", was:90,  now:42},
+  {id:"cx-3d",   chain:"Cinemex",   tipo:"boleto",   fmt:"3D",       name:"Boleto 3D",              desc:"Función en formato 3D en sala tradicional.",       was:110, now:52},
+  {id:"cx-xt",   chain:"Cinemex",   tipo:"boleto",   fmt:"Extremo",  name:"Boleto CinemeXtremo",    desc:"Pantalla de gran formato y sonido potente.",        was:140, now:67},
+  {id:"cx-x4d",  chain:"Cinemex",   tipo:"boleto",   fmt:"X4D",      name:"Boleto X4D",             desc:"Butacas con movimiento y efectos especiales.",      was:175, now:85},
+  {id:"cx-plat", chain:"Cinemex",   tipo:"boleto",   fmt:"Platino",  name:"Boleto Platino",         desc:"Sala premium con butacas reclinables.",             was:220, now:105},
+  {id:"cx-combo",chain:"Cinemex",   tipo:"dulceria", fmt:"Combo",    name:"Combo Palomitas + Refresco", desc:"Palomitas grandes y refresco grande.",          was:180, now:85},
+];
+/* =================================================================== */
+
+const GRADS = {
+  "Cinépolis":["#1c1c1c","#454545"],
+  "Cinemex":  ["#000000","#2a2a2a"],
+};
+const money = n => "$" + n.toLocaleString("es-MX") + " MXN";
+const pct = p => Math.round((1 - p.now / p.was) * 100);
+const $ = s => document.querySelector(s);
+
+/* fake QR generator (deterministic) */
+function qr(el, seed){
+  let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
+  let html = "";
+  for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++){
+    const corner = (x < 3 && y < 3) || (x > 5 && y < 3) || (x < 3 && y > 5);
+    const on = corner ? !(x % 6 === 1 && y % 6 === 1) : rnd() > .5;
+    html += `<i class="${on ? "" : "o"}"></i>`;
+  }
+  el.innerHTML = html;
+}
+document.querySelectorAll(".qr[data-seed]").forEach(e => qr(e, e.dataset.seed));
+
+/* ---------- Catalog render ---------- */
+let fChain = "all", fTipo = "all";
+const qtySel = {};
+function renderGrid(){
+  const g = $("#grid");
+  g.innerHTML = CATALOG.filter(p => (fChain === "all" || p.chain === fChain) && (fTipo === "all" || p.tipo === fTipo)).map(p => {
+    const [a, b] = GRADS[p.chain]; qtySel[p.id] ??= 1;
+    return `<article class="card">
+      <div class="top" style="background:linear-gradient(135deg,${a},${b})">
+        <span class="off">-${pct(p)}%</span>
+        <span class="chain">${p.chain}</span>
+        <span class="fmt">${p.fmt}</span>
+      </div>
+      <div class="body">
+        <h3>${p.name}</h3>
+        <p class="desc">${p.desc}</p>
+        <div class="price"><span class="now">$${p.now}</span><span class="was">$${p.was}</span><span class="save">Ahorras $${p.was - p.now}</span></div>
+        <div class="act">
+          <div class="qty"><button data-q="-1" data-id="${p.id}" aria-label="Menos">−</button><span id="q-${p.id}">${qtySel[p.id]}</span><button data-q="1" data-id="${p.id}" aria-label="Más">+</button></div>
+          <button class="add" data-add="${p.id}">Agregar folio</button>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+}
+renderGrid();
+$("#seg").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  $("#seg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); fChain = b.dataset.f; renderGrid(); };
+$("#seg2").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  $("#seg2").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); fTipo = b.dataset.t; renderGrid(); };
+$("#grid").onclick = e => {
+  const q = e.target.closest("[data-q]");
+  if (q){ const id = q.dataset.id; qtySel[id] = Math.min(10, Math.max(1, qtySel[id] + +q.dataset.q)); $("#q-" + id).textContent = qtySel[id]; return; }
+  const a = e.target.closest("[data-add]");
+  if (a){ const id = a.dataset.add; cart[id] = (cart[id] || 0) + qtySel[id]; updateCount();
+    a.textContent = "✓ Agregado"; a.classList.add("done");
+    setTimeout(() => { a.textContent = "Agregar folio"; a.classList.remove("done"); }, 1200);
+    toast(`${qtySel[id]} folio(s) agregado(s) a tu carrito`); }
+};
+
+/* ---------- Cart ---------- */
+const cart = {};
+const byId = id => CATALOG.find(p => p.id === id);
+const items = () => Object.entries(cart).filter(([, q]) => q > 0).map(([id, q]) => ({p: byId(id), q}));
+const totals = () => items().reduce((t, {p, q}) => (t.was += p.was * q, t.now += p.now * q, t.n += q, t), {was:0, now:0, n:0});
+function updateCount(){ const c = $("#cartCount"); c.textContent = totals().n; const b = $("#cartBtn"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
+
+let step = 0, buyer = {}, issued = [];
+const STEPS = ["Mis folios", "Datos del colaborador", "Pago", "¡Listo!"];
+function openDrawer(s = 0){ step = s; render(); $("#drawer").classList.add("on"); $("#scrim").classList.add("on"); }
+function closeDrawer(){ $("#drawer").classList.remove("on"); $("#scrim").classList.remove("on"); if (step === 3){ step = 0; } }
+$("#cartBtn").onclick = () => openDrawer(step === 3 ? 3 : 0);
+$("#drClose").onclick = closeDrawer; $("#scrim").onclick = closeDrawer;
+document.addEventListener("keydown", e => e.key === "Escape" && closeDrawer());
+
+function summary(){
+  const t = totals();
+  return `<div class="tot"><span>Precio en taquilla</span><span style="text-decoration:line-through">${money(t.was)}</span></div>
+    <div class="tot"><span>Beneficio Zapata</span><span class="g">−${money(t.was - t.now)}</span></div>
+    <div class="tot big"><span>Total</span><span>${money(t.now)}</span></div>`;
+}
+function render(){
+  $("#drTitle").textContent = STEPS[step];
+  $("#stepper").querySelectorAll("div").forEach((d, i) => d.classList.toggle("on", i <= step));
+  const body = $("#drBody"), foot = $("#drFoot");
+  const its = items();
+
+  if (step === 0){
+    if (!its.length){
+      body.innerHTML = `<div class="empty"><b>Aún no tienes folios</b>Agrega boletos o combos desde el catálogo Zapata.</div>`;
+      foot.innerHTML = `<a class="btn btn-primary" style="width:100%" href="#catalogo" onclick="closeDrawer()">Ir al catálogo</a>`;
+      return;
+    }
+    body.innerHTML = its.map(({p, q}) => `<div class="line">
+      <div class="sw" style="background:linear-gradient(135deg,${GRADS[p.chain][0]},${GRADS[p.chain][1]})">${p.fmt.slice(0, 4)}</div>
+      <div class="info"><b>${p.name}</b><span>${p.chain} · $${p.now} c/u · <s>$${p.was}</s></span></div>
+      <div class="qty"><button onclick="chg('${p.id}',-1)">−</button><span>${q}</span><button onclick="chg('${p.id}',1)">+</button></div>
+    </div>`).join("");
+    foot.innerHTML = summary() + `<button class="btn btn-primary" style="width:100%" onclick="go(1)">Continuar</button>`;
+  }
+
+  if (step === 1){
+    body.innerHTML = `<span class="demo-tag">Simulación</span>
+      <div class="field"><label>Nombre completo</label><input id="fName" placeholder="Ej. Ana López" value="${buyer.name || ""}"></div>
+      <div class="field"><label>Correo corporativo</label><input id="fMail" type="email" placeholder="nombre@zapata.com.mx" value="${buyer.mail || ""}">
+        <div class="hint">Aquí recibirás tus folios.</div></div>
+      <div class="two">
+        <div class="field"><label>No. de colaborador</label><input id="fEmp" placeholder="ZPT-000000" value="${buyer.emp || ""}"></div>
+        <div class="field"><label>Sede</label><select id="fSite">
+          ${["Ciudad de México","Estado de México","Querétaro, Qro.","Puebla, Pue.","Otra"].map(s => `<option ${buyer.site === s ? "selected" : ""}>${s}</option>`).join("")}
+        </select></div>
+      </div>
+      <button class="btn btn-outline" style="width:100%;margin-top:4px" onclick="autofill()">Autocompletar datos de prueba</button>`;
+    foot.innerHTML = summary() + `<div class="two"><button class="btn btn-outline" onclick="go(0)">Atrás</button><button class="btn btn-primary" onclick="saveBuyer()">Continuar al pago</button></div>`;
+  }
+
+  if (step === 2){
+    body.innerHTML = `<span class="demo-tag">Simulación · no se realizan cargos</span>
+      <label class="pay-opt"><input type="radio" name="pay" value="nomina" checked><div><b>Descuento vía nómina</b><span>Se descuenta en tu siguiente periodo de pago Zapata.</span></div></label>
+      <label class="pay-opt"><input type="radio" name="pay" value="card"><div><b>Tarjeta de crédito o débito</b><span>Visa, Mastercard o American Express.</span></div></label>
+      <div id="cardBox" style="display:none;margin-top:10px">
+        <div class="field"><label>Número de tarjeta</label><input value="4242 4242 4242 4242"></div>
+        <div class="two"><div class="field"><label>Vencimiento</label><input value="12/29"></div><div class="field"><label>CVV</label><input value="123"></div></div>
+      </div>`;
+    body.querySelectorAll("input[name=pay]").forEach(r => r.onchange = () => $("#cardBox").style.display = r.value === "card" && r.checked ? "block" : "none");
+    foot.innerHTML = summary() + `<div class="two"><button class="btn btn-outline" onclick="go(1)">Atrás</button><button class="btn btn-primary" id="payBtn" onclick="pay()">Pagar ${money(totals().now)}</button></div>`;
+  }
+
+  if (step === 3){
+    const t = issued.reduce((a, c) => (a.was += c.p.was, a.now += c.p.now, a), {was:0, now:0});
+    body.innerHTML = `<div class="ok-hero"><div class="ck"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></div>
+        <h4>¡Tus folios están listos!</h4>
+        <p>Los enviamos a <b>${buyer.mail}</b>. Ahorraste <b style="color:var(--ok)">${money(t.was - t.now)}</b>.</p></div>
+      ${issued.map((c, i) => `<div class="code"><div class="qr" id="qr${i}"></div>
+        <div class="meta"><span>${c.p.chain} · ${c.p.name}</span><b>${c.code}</b><span>Vigente hasta ${c.exp}</span></div>
+        <button class="cp" onclick="copyCode('${c.code}')">Copiar</button></div>`).join("")}
+      <div class="redeem"><b>¿Cómo canjear?</b><ol>
+        <li>Acude a la taquilla de la cadena indicada (Cinépolis o Cinemex).</li>
+        <li>Presenta tu folio impreso o desde tu celular.</li>
+        <li>Elige película, horario y asiento. ¡Disfruta la función!</li></ol></div>`;
+    issued.forEach((c, i) => qr($("#qr" + i), c.code));
+    foot.innerHTML = `<button class="btn btn-primary" style="width:100%" onclick="restart()">Seguir comprando</button>`;
+  }
+}
+function go(s){ step = s; render(); $("#drBody").scrollTop = 0; }
+function chg(id, d){ cart[id] = Math.max(0, (cart[id] || 0) + d); updateCount(); render(); }
+function autofill(){ $("#fName").value = "Ana López"; $("#fMail").value = "ana.lopez@zapata.com.mx"; $("#fEmp").value = "ZPT-104582"; }
+function saveBuyer(){
+  buyer = {name: $("#fName").value.trim(), mail: $("#fMail").value.trim(), emp: $("#fEmp").value.trim(), site: $("#fSite").value};
+  if (!buyer.name || !/^\S+@\S+\.\S+$/.test(buyer.mail) || !buyer.emp){ toast("Completa nombre, correo y número de colaborador"); return; }
+  go(2);
+}
+function code(prefix){
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const r = n => Array.from({length:n}, () => A[Math.floor(Math.random() * A.length)]).join("");
+  return `${prefix}-${r(4)}-${r(4)}`;
+}
+function pay(){
+  const b = $("#payBtn"); b.disabled = true; b.innerHTML = `<span class="spin"></span> Procesando…`;
+  setTimeout(() => {
+    const exp = new Date(); exp.setMonth(exp.getMonth() + 6);
+    const expS = exp.toLocaleDateString("es-MX", {day:"numeric", month:"long", year:"numeric"});
+    issued = [];
+    items().forEach(({p, q}) => { for (let i = 0; i < q; i++) issued.push({p, code: code(p.chain === "Cinépolis" ? "ZCP" : "ZCX"), exp: expS}); });
+    for (const k in cart) delete cart[k];
+    $("#cartCount").textContent = 0;
+    go(3);
+  }, 1400);
+}
+function restart(){ step = 0; closeDrawer(); location.hash = "#catalogo"; }
+function copyCode(c){ (navigator.clipboard?.writeText(c) || Promise.reject()).then(() => toast("Folio copiado: " + c), () => toast("Folio: " + c)); }
+let tt; function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2000); }
+
+/* ---------- Savings calculator ---------- */
+const avgSave = Math.round(CATALOG.filter(p => p.fmt === "2D").reduce((s, p) => s + (p.was - p.now), 0) / 2);
+function calc(){
+  const v = +$("#r1").value, p = +$("#r2").value;
+  $("#v1").textContent = v; $("#v2").textContent = p;
+  const y = v * p * 12 * avgSave;
+  $("#saveYear").textContent = "$" + y.toLocaleString("es-MX");
+  $("#saveDetail").textContent = `${v * p * 12} boletos 2D al año · ahorro promedio de $${avgSave} por boleto`;
+}
+$("#r1").oninput = $("#r2").oninput = calc; calc();
+</script>
+</body>
+</html>
