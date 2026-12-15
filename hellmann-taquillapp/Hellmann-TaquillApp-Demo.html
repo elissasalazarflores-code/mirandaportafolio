@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hellmann Cine · TaquillApp</title>
+<style>
+:root{
+  --brand:#004C99;        /* Hellmann azul (hwl-blue) */
+  --brand-900:#002b57;
+  --brand-700:#003d7a;
+  --brand-500:#3c5c7c;
+  --brand-300:#b0bdc9;
+  --brand-100:#e1e8f0;
+  --brand-50:#f3f6f9;
+  --ink:#1c2834;
+  --muted:#5b6b7b;
+  --line:#dbe2e9;
+  --white:#ffffff;
+  --ok:#1f8a5b;
+  --radius:18px;
+  --shadow:0 10px 30px -12px rgba(0,43,87,.28);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--white);line-height:1.5;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Header ---------- */
+header.top{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:72px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}
+.brand img{height:38px;width:auto}
+.brand .x{color:var(--brand-300);font-weight:300;font-size:22px}
+.brand .ta{font-weight:800;letter-spacing:-.02em;color:var(--brand);font-size:18px;line-height:1}
+.brand .ta small{display:block;font-weight:600;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+nav.links{margin-left:auto;display:flex;gap:26px;font-size:14.5px;font-weight:600}
+nav.links a{color:var(--ink);text-decoration:none;opacity:.8}
+nav.links a:hover{opacity:1;color:var(--brand)}
+.cart-btn{position:relative;display:flex;align-items:center;gap:8px;background:var(--brand);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;transition:background .2s}
+.cart-btn:hover{background:var(--brand-900)}
+.cart-btn .count{background:#fff;color:var(--brand);min-width:22px;height:22px;border-radius:999px;display:grid;place-items:center;font-size:12px;padding:0 6px}
+.cart-btn.bump{animation:bump .35s ease}
+@keyframes bump{50%{transform:scale(1.08)}}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;background:var(--brand);color:#fff}
+.hero::before{content:"";position:absolute;inset:auto -10% -60% -10%;height:120%;background:radial-gradient(60% 50% at 50% 100%,rgba(255,255,255,.14),transparent 70%)}
+.hero .mark{position:absolute;right:-70px;bottom:-90px;width:460px;height:460px;opacity:.07;filter:brightness(0) invert(1);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-top:72px;padding-bottom:110px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:.02em}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:#9fe3c4;box-shadow:0 0 0 4px rgba(159,227,196,.25)}
+.hero h1{font-size:clamp(38px,5.4vw,64px);line-height:1.02;letter-spacing:-.035em;font-weight:800;margin:22px 0 18px}
+.hero h1 em{font-style:normal;color:var(--brand-100);display:block}
+.hero p.lead{font-size:18.5px;max-width:540px;color:rgba(255,255,255,.86)}
+.hero .ctas{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 26px;border-radius:999px;font-weight:700;font-size:15.5px;text-decoration:none;transition:transform .15s,background .2s,box-shadow .2s}
+.btn:active{transform:translateY(1px)}
+.btn-light{background:#fff;color:var(--brand)}
+.btn-light:hover{box-shadow:0 8px 24px -8px rgba(0,0,0,.4)}
+.btn-ghost{border:1.5px solid rgba(255,255,255,.5);color:#fff}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-900)}
+.btn-primary[disabled]{opacity:.45;cursor:not-allowed}
+.btn-outline{border:1.5px solid var(--line);color:var(--ink);background:#fff}
+.btn-outline:hover{border-color:var(--brand);color:var(--brand)}
+.hero .chains{display:flex;gap:10px;align-items:center;margin-top:34px;font-size:13px;color:rgba(255,255,255,.75)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:13px}
+
+/* hero visual: big discount + ticket */
+.hero-visual{position:relative;height:420px}
+.big-off{position:absolute;right:0;top:0;width:250px;height:250px;border-radius:50%;background:#fff;color:var(--brand);display:grid;place-items:center;text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);transform:rotate(-8deg);z-index:2}
+.big-off .k1{font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.big-off .k2{font-size:76px;font-weight:900;letter-spacing:-.05em;line-height:.9}
+.big-off .k2 sup{font-size:34px;vertical-align:top;position:relative;top:10px}
+.big-off .k3{font-size:16px;font-weight:700}
+.ticket{position:absolute;left:0;bottom:10px;width:360px;max-width:92%;background:#fff;color:var(--ink);border-radius:16px;display:grid;grid-template-columns:1fr 92px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);transform:rotate(4deg)}
+.ticket .main{padding:20px 22px}
+.ticket .stub{border-left:2px dashed var(--line);display:grid;place-items:center;position:relative}
+.ticket .stub::before,.ticket .stub::after{content:"";position:absolute;left:-11px;width:20px;height:20px;border-radius:50%;background:var(--brand)}
+.ticket .stub::before{top:-10px}.ticket .stub::after{bottom:-10px}
+.ticket .lbl{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.ticket .folio{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:21px;font-weight:700;color:var(--brand);letter-spacing:.06em;margin:4px 0 12px}
+.ticket .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.ticket .row b{color:var(--ink)}
+.qr{width:62px;height:62px;display:grid;grid-template-columns:repeat(9,1fr);gap:1px}
+.qr i{background:var(--brand)}
+.qr i.o{background:transparent}
+
+/* ---------- Band ---------- */
+.band{background:var(--brand-900);color:#fff}
+.band .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.band .it{padding:26px 22px;border-right:1px solid rgba(255,255,255,.12)}
+.band .it:last-child{border-right:0}
+.band b{display:block;font-size:26px;letter-spacing:-.02em}
+.band span{font-size:13.5px;color:rgba(255,255,255,.72)}
+
+/* ---------- Sections ---------- */
+section{padding:96px 0}
+.sec-head{max-width:720px;margin-bottom:44px}
+.kicker{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--brand-500)}
+.sec-head h2{font-size:clamp(30px,3.6vw,44px);letter-spacing:-.03em;line-height:1.08;margin:10px 0 14px;color:var(--brand-900)}
+.sec-head p{color:var(--muted);font-size:17px}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
+.step{position:relative;background:var(--brand-50);border:1px solid var(--line);border-radius:var(--radius);padding:28px 24px 26px}
+.step .n{width:44px;height:44px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;margin-bottom:18px}
+.step h3{font-size:18px;letter-spacing:-.01em;margin-bottom:6px;color:var(--brand-900)}
+.step p{font-size:14.5px;color:var(--muted)}
+.step svg{position:absolute;right:20px;top:26px;width:30px;height:30px;stroke:var(--brand-300);fill:none;stroke-width:1.8}
+
+/* catalog */
+#catalogo{background:var(--brand-50);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cat-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{padding:9px 18px;border-radius:999px;font-weight:700;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--brand);color:#fff}
+.cat-bar .note{margin-left:auto;font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.card .top{position:relative;height:128px;padding:16px 18px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.card .top::after{content:"";position:absolute;right:-30px;bottom:-60px;width:180px;height:180px;border-radius:50%;border:26px solid rgba(255,255,255,.09)}
+.card .chain{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+.card .fmt{font-size:28px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.card .off{position:absolute;right:14px;top:14px;background:#fff;color:var(--brand);font-weight:900;font-size:13px;padding:5px 10px;border-radius:999px;z-index:1}
+.card .body{padding:18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.card h3{font-size:16.5px;color:var(--brand-900);letter-spacing:-.01em}
+.card .desc{font-size:13.5px;color:var(--muted);flex:1}
+.price{display:flex;align-items:baseline;gap:10px}
+.price .now{font-size:28px;font-weight:900;color:var(--brand);letter-spacing:-.03em}
+.price .was{font-size:14px;color:var(--muted);text-decoration:line-through}
+.price .save{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--ok)}
+.card .act{display:flex;gap:10px;align-items:center}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;height:42px}
+.qty button{width:36px;height:40px;font-size:18px;font-weight:700;color:var(--brand)}
+.qty span{min-width:22px;text-align:center;font-weight:700}
+.add{flex:1;height:42px;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;font-size:14px;transition:background .2s}
+.add:hover{background:var(--brand-900)}
+.add.done{background:var(--ok)}
+
+/* savings calculator */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;background:var(--brand);color:#fff;border-radius:28px;padding:48px;position:relative;overflow:hidden}
+.calc::after{content:"";position:absolute;right:-120px;top:-120px;width:360px;height:360px;border-radius:50%;border:50px solid rgba(255,255,255,.06)}
+.calc h2{font-size:clamp(28px,3.2vw,40px);letter-spacing:-.03em;line-height:1.1;margin:10px 0 12px}
+.calc .kicker{color:var(--brand-100)}
+.calc p{color:rgba(255,255,255,.8)}
+.calc label{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin:18px 0 8px}
+.calc input[type=range]{width:100%;accent-color:#fff}
+.calc .res{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:30px;position:relative;z-index:1}
+.calc .res .v{font-size:60px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.calc .res small{display:block;margin-top:8px;color:rgba(255,255,255,.75);font-size:14px}
+
+/* benefits */
+.ben{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.ben .b{border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.ben .ic{width:48px;height:48px;border-radius:14px;background:var(--brand-100);display:grid;place-items:center;margin-bottom:16px}
+.ben .ic svg{width:24px;height:24px;stroke:var(--brand);fill:none;stroke-width:2}
+.ben h3{font-size:17.5px;color:var(--brand-900);margin-bottom:6px}
+.ben p{font-size:14.5px;color:var(--muted)}
+
+/* faq */
+.faq{max-width:820px}
+.faq details{border-bottom:1px solid var(--line);padding:20px 0}
+.faq summary{list-style:none;cursor:pointer;font-weight:700;font-size:17px;color:var(--brand-900);display:flex;justify-content:space-between;gap:20px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:24px;line-height:1;color:var(--brand);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin-top:10px;color:var(--muted);font-size:15.5px}
+
+/* footer */
+footer{background:var(--brand-900);color:rgba(255,255,255,.75);padding:48px 0 36px;font-size:13.5px}
+footer .wrap{display:flex;gap:30px;align-items:center;flex-wrap:wrap}
+footer img{height:36px;filter:brightness(0) invert(1)}
+footer .disc{flex-basis:100%;border-top:1px solid rgba(255,255,255,.12);padding-top:20px;font-size:12.5px;color:rgba(255,255,255,.55)}
+
+/* ---------- Drawer / Checkout ---------- */
+.scrim{position:fixed;inset:0;background:rgba(0,25,50,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(480px,100%);background:#fff;z-index:70;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 60px -20px rgba(0,0,0,.4)}
+.drawer.on{transform:none}
+.dr-head{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.dr-head h3{font-size:18px;color:var(--brand-900)}
+.dr-head .x{margin-left:auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--muted)}
+.dr-head .x:hover{background:var(--brand-50)}
+.stepper{display:flex;gap:6px;padding:14px 24px;border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted)}
+.stepper div{flex:1;text-align:center}
+.stepper div::before{content:"";display:block;height:4px;border-radius:4px;background:var(--line);margin-bottom:6px}
+.stepper div.on{color:var(--brand)}
+.stepper div.on::before{background:var(--brand)}
+.dr-body{flex:1;overflow:auto;padding:22px 24px}
+.dr-foot{padding:18px 24px;border-top:1px solid var(--line);background:var(--brand-50)}
+.line{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.line .sw{width:46px;height:46px;border-radius:12px;flex:none;display:grid;place-items:center;color:#fff;font-weight:900;font-size:12px}
+.line .info{flex:1;min-width:0}
+.line .info b{display:block;font-size:14.5px;color:var(--brand-900)}
+.line .info span{font-size:12.5px;color:var(--muted)}
+.line .rm{font-size:12px;color:var(--muted);text-decoration:underline}
+.empty{text-align:center;padding:60px 10px;color:var(--muted)}
+.empty b{display:block;color:var(--brand-900);font-size:18px;margin-bottom:6px}
+.tot{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:6px}
+.tot.big{font-size:20px;color:var(--brand-900);font-weight:900;margin:10px 0 14px}
+.tot .g{color:var(--ok);font-weight:700}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--brand-900);margin-bottom:6px}
+.field input,.field select{width:100%;height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;color:var(--ink);background:#fff}
+.field input:focus,.field select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-100)}
+.field .hint{font-size:12px;color:var(--muted);margin-top:5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pay-opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.pay-opt input{margin-top:4px;accent-color:var(--brand)}
+.pay-opt b{display:block;font-size:14.5px;color:var(--brand-900)}
+.pay-opt span{font-size:12.5px;color:var(--muted)}
+.pay-opt:has(input:checked){border-color:var(--brand);background:var(--brand-50)}
+.demo-tag{display:inline-block;background:#fff4d6;color:#7a5a00;font-size:11.5px;font-weight:800;letter-spacing:.06em;padding:4px 9px;border-radius:6px;text-transform:uppercase;margin-bottom:14px}
+.ok-hero{text-align:center;padding:6px 0 18px}
+.ok-hero .ck{width:64px;height:64px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:0 auto 14px;animation:pop .4s ease}
+.ok-hero .ck svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:3}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}}
+.ok-hero h4{font-size:22px;color:var(--brand-900);letter-spacing:-.02em}
+.ok-hero p{color:var(--muted);font-size:14px}
+.code{border:1.5px dashed var(--brand-300);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;background:var(--brand-50)}
+.code .qr{width:48px;height:48px;flex:none}
+.code .meta{flex:1;min-width:0}
+.code .meta span{font-size:12px;color:var(--muted);display:block}
+.code .meta b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;letter-spacing:.05em;color:var(--brand)}
+.code .cp{font-size:12.5px;font-weight:700;color:var(--brand);border:1px solid var(--brand-300);border-radius:999px;padding:6px 12px;background:#fff}
+.redeem{background:var(--brand);color:#fff;border-radius:14px;padding:18px;margin-top:16px;font-size:13.5px}
+.redeem b{display:block;font-size:15px;margin-bottom:8px}
+.redeem ol{padding-left:18px}
+.redeem li{margin:4px 0;color:rgba(255,255,255,.88)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);opacity:0;background:var(--brand-900);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;font-size:14px;z-index:90;transition:all .25s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---------- Responsive ---------- */
+@media (max-width:960px){
+  nav.links{display:none}
+  .cart-btn{margin-left:auto}
+  .hero .wrap{grid-template-columns:1fr;padding-top:48px;padding-bottom:90px}
+  .hero-visual{height:330px}
+  .big-off{width:190px;height:190px}.big-off .k2{font-size:56px}
+  .steps{grid-template-columns:1fr 1fr}
+  .band .wrap{grid-template-columns:1fr 1fr}
+  .band .it:nth-child(2){border-right:0}
+  .calc{grid-template-columns:1fr;padding:32px}
+  .ben{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .wrap{padding:0 16px}
+  .brand img{height:28px}.brand .ta{font-size:15px}.brand .ta small{display:none}
+  .cart-btn .lbl{display:none}
+  section{padding:64px 0}
+  .steps{grid-template-columns:1fr}
+  .hero-visual{height:300px}
+  .ticket{width:300px}
+  .cat-bar .note{margin-left:0}
+  .two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* ---- Acento rojo Hellmann (hwl-red) ---- */
+:root{--accent:#E1231A}
+.hero h1 em{color:#fff;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:.09em;text-underline-offset:.12em}
+.eyebrow .dot{background:var(--accent);box-shadow:0 0 0 4px rgba(225,35,26,.3)}
+.big-off{background:var(--accent);color:#fff}
+.card .off{background:var(--accent);color:#fff}
+.cart-btn .count{background:var(--accent);color:#fff}
+.ticket .stub{border-left-color:var(--accent)}
+.seg button.on{box-shadow:inset 0 -3px 0 var(--accent)}
+.stepper div.on::before{background:var(--accent)}
+.kicker{color:var(--accent)}
+.calc .kicker{color:#ffb3ae}
+.band .it{border-top:3px solid var(--accent)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio" aria-label="Hellmann × TaquillApp">
+      <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9Ijc2IiB2aWV3Qm94PSIwIDAgMzAwIDc2IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxnIGZpbGw9IiMwMDRDOTkiIGZpbGwtcnVsZT0iZXZlbm9kZCI+PHBhdGggZD0iTTEyLjc2NyA1OS4wM0wwIDU5LjAzMi4wMDIgOS41NjhIMTIuNzZsLjA2NiAxNC4zNSAxMS4xNDMuMDAxYzIuMjA2IDAgNC40ODMgMS4yMzkgNS4xMDMgMy45OS42MjcgMi43ODIgNy4xNyAzMS4xMDkgNy4xNyAzMS4xMDlsLTEzLjEwNi4wMDQtNS43LTI0LjY5OWMtLjUxMi0yLjI1LS44NzYtMi40MjYtMS45MTktMi40MjNsLTIuNzQ5LS4wMDNWNTkuMDN6TTcxLjIwNCAyNy45MWEzLjk5IDMuOTkgMCAwMC0zLjk4OS0zLjk5bC0yNC43MjMuMDA2YTMuOTkgMy45OSAwIDAwLTMuOTg5IDMuOTl2MjcuMTI2YTMuOTg4IDMuOTg4IDAgMDAzLjk4OSAzLjk5bDI0LjczLS4wMTNhMy45ODggMy45ODggMCAwMDMuOTg4LTMuOTg4bC0uMDAyLTMuOTg3LTE4Ljc1LjAwNWExLjE5NSAxLjE5NSAwIDAxLTEuMTk2LTEuMTk2di00LjM4MmwxOS45NDYtLjAxMi0uMDA0LTE3LjU1em0tMTkuOTM2IDkuNTk2VjMzLjFjMC0uNjYuNTM2LTEuMTk3IDEuMTk2LTEuMTk3aDQuNzljLjY2IDAgMS4xOTYuNTM2IDEuMTk2IDEuMTk3djQuNDA3aC03LjE4MnpNODkuMzQzIDU5LjAxOGwtMTIuNzY3LjAwMi4wMDItNDkuNDUxIDEyLjc1OS0uMDAxek0xMDcuNDkyIDU5LjAxOGwtMTIuNzY3LjAwMi4wMDItNDkuNDUxIDEyLjc1OC0uMDAxek0xNDUuNTgyIDU5LjAyNWwtMTIuNzIuMDA0LS4wMzYtMjcuMTItNy4xODEuMDAxLS4wMDcgMjcuMTIyLTEyLjc1Ni4wMDQuMDAyLTM1LjEwNiA0My45LS4wMDFjMi4yMDUgMCA0LjQ4MyAxLjI0IDUuMTAyIDMuOTkuNjI3IDIuNzggNy4xNzIgMzEuMTA2IDcuMTcyIDMxLjEwNmwtMTMuMTA4LjAwNi01LjctMjQuNjk3Yy0uNTExLTIuMjUxLS44NzUtMi40MjYtMS45Mi0yLjQyNGwtMi43NDctLjAwMi0uMDAxIDI3LjExN3pNMTkxLjI2IDQ1LjQ1aC01Ljk4NWMtLjY2IDAtMS4xOTUuNTM3LTEuMTk1IDEuMTk3djMuMjAxYzAgLjY2Mi41MzUgMS4xOTYgMS4xOTUgMS4xOTZoNS45ODV2LTUuNTkzem0tMTkuOTQ3LTE3LjU0YTMuOTkgMy45OSAwIDAxMy45OS0zLjk5bDI0LjcyOS0uMDExYTMuOTkgMy45OSAwIDAxMy45OSAzLjk5bC0uMDAzIDMxLjEyaC0yOC43MWEzLjk4NyAzLjk4NyAwIDAxLTMuOTg5LTMuOTg4bC0uMDA3LTEzLjU2N2EzLjk5IDMuOTkgMCAwMTMuOTktMy45ODhsMTUuOTU4LS4wMDV2LTQuMzg0YzAtLjY2Mi0uNTM2LTEuMTk3LTEuMTk2LTEuMTk3bC0xOC43NDkuMDA2LS4wMDMtMy45ODZ6TTIyMi4xNyA1OS4wMThsLTEyLjc2OC4wMDIuMDAyLTM1LjEgMjMuOTY3LS4wMDFjMi4yMDcgMCA0LjQ4MiAxLjIzOSA1LjEwMiAzLjk5LjYyNyAyLjc4MiA3LjE3IDMxLjEwOSA3LjE3IDMxLjEwOWwtMTMuMTA3LjAwNC01LjctMjQuNjk5Yy0uNTEtMi4yNS0uODc1LTIuNDI2LTEuOTE4LTIuNDIzbC0yLjc0OS0uMDAzdjI3LjEyek0yNjAuNjI5IDU5LjAxOGwtMTIuNzY2LjAwMi4wMDItMzUuMSAyMy45NjYtLjAwMWMyLjIwNSAwIDQuNDg0IDEuMjM5IDUuMTAyIDMuOTkuNjI2IDIuNzgyIDcuMTcgMzEuMTA5IDcuMTcgMzEuMTA5bC0xMy4xMDcuMDA0LTUuNy0yNC42OTljLS41MS0yLjI1LS44NzUtMi40MjYtMS45MTctMi40MjNsLTIuNzQ5LS4wMDMtLjAwMSAyNy4xMnoiIGZpbGw9IiNFMjIxMTgiPjwvcGF0aD48cGF0aCBmaWxsPSIjMDA0Qjk5IiBkPSJNNy45NSA3My4zMTVsMS40MzQtNy4wMTZoMS42MDdsLTIuMTUgOS4zMkg3LjI5bC0xLjc3My02LjgwNC0xLjgxMiA2LjgwNUgyLjE1MUwwIDY2LjNoMS42MDdMMy4wNTMgNzMuM2wxLjc4LTcuMDAySDYuMTl6TTI1Ljg2IDcwLjcxNmMwLTEuMDMzLS4xOTUtMS44MjUtLjU4Ni0yLjM3NS0uMzktLjU1LS45NDQtLjgyNi0xLjY2LS44MjYtLjcgMC0xLjI0OC4yNzQtMS42NDMuODIzLS4zOTQuNTQ4LS41OTYgMS4zMjMtLjYwNCAyLjMyN3YuNTM3YzAgMS4wMjUuMTk5IDEuODE2LjU5OCAyLjM3NS4zOTkuNTYuOTUyLjgzOSAxLjY2LjgzOS43MTggMCAxLjI3LS4yNzMgMS42NTUtLjgyLjM4Ny0uNTQ2LjU4LTEuMzQ0LjU4LTIuMzk0di0uNDg2em0xLjYyLjQ4NmMwIC45MTQtLjE1OCAxLjcxNS0uNDc0IDIuNDA0LS4zMTYuNjktLjc2NyAxLjIxOC0xLjM1NCAxLjU4OC0uNTg3LjM2OC0xLjI2Mi41NTMtMi4wMjYuNTUzLS43NTUgMC0xLjQyOC0uMTg1LTIuMDItLjU1My0uNTktLjM3LTEuMDQ4LS44OTUtMS4zNy0xLjU3OC0uMzIyLS42ODMtLjQ4NS0xLjQ3LS40ODktMi4zNjN2LS41MjRjMC0uOTA5LjE2LTEuNzExLjQ4My0yLjQwOC4zMjItLjY5NS43NzYtMS4yMjcgMS4zNjMtMS41OTYuNTg3LS4zNyAxLjI2LS41NTQgMi4wMi0uNTU0czEuNDMzLjE4MyAyLjAyLjU0N2MuNTg2LjM2NSAxLjA0Ljg5IDEuMzYgMS41NzUuMzIuNjg1LjQ4MiAxLjQ4Mi40ODcgMi4zOXYuNTJ6TTM4LjU3OCA3MC43MjloMS42NjRjLjU0NyAwIC45NzQtLjEzOCAxLjI4LS40MTMuMzA4LS4yNzYuNDYxLS42NTIuNDYxLTEuMTMgMC0uNDk5LS4xNDItLjg4NS0uNDI1LTEuMTU4LS4yODQtLjI3NC0uNzA4LS40MTQtMS4yNy0uNDIzaC0xLjcxdjMuMTI0em0xLjgwNSAxLjMwNmgtMS44MDV2My41ODRoLTEuNjJWNjYuM2gzLjI3OGMxLjA3NSAwIDEuOTA1LjI0MiAyLjQ5LjcyNC41ODUuNDgzLjg3NyAxLjE4MS44NzcgMi4wOTUgMCAuNjIzLS4xNSAxLjE0Ni0uNDUxIDEuNTY3LS4zMDEuNDItLjcyLjc0NC0xLjI1OC45N2wyLjA5NCAzLjg4di4wODRoLTEuNzM2bC0xLjg3LTMuNTg0ek01NC42MjUgNzQuMzI2aDQuMjMxdjEuMjkzaC01Ljg1VjY2LjNoMS42MnpNNjkuNTg0IDY3LjYwNXY2LjcyMWgxLjA1NmMuODQ5IDAgMS41LS4yNjUgMS45NTUtLjc5Ny40NTQtLjUzLjY4Ni0xLjI5NC42OTQtMi4yODh2LS41MThjMC0xLjAxMS0uMjE5LTEuNzg0LS42NTgtMi4zMTgtLjQ0LS41MzQtMS4wNzgtLjgtMS45MTUtLjhoLTEuMTMyem0tMS42MiA4LjAxNFY2Ni4zaDIuNzUyYy44MjQgMCAxLjU1NC4xODMgMi4xOTMuNTVhMy43NjYgMy43NjYgMCAwMTEuNDgyIDEuNTYyYy4zNS42NzQuNTI1IDEuNDQ3LjUyNSAyLjMxOHYuNDY3YzAgLjg4My0uMTc2IDEuNjYtLjUyOCAyLjMzYTMuNzA5IDMuNzA5IDAgMDEtMS41MDUgMS41NWMtLjY1LjM2Mi0xLjM5Ni41NDMtMi4yMzcuNTQzaC0yLjY4M3pNOTEuNzA1IDczLjMxNWwxLjQzNC03LjAxNmgxLjYwN2wtMi4xNSA5LjMyaC0xLjU1bC0xLjc3My02LjgwNC0xLjgxMiA2LjgwNWgtMS41NTVsLTIuMTUyLTkuMzJoMS42MDdsMS40NDcgNy4wMDEgMS43OC03LjAwMmgxLjM1N3pNMTAzLjg5MiA3NS42MmgxLjYxM3YtOS4zMjFoLTEuNjEzek0xMTYuOTgxIDY3LjYwNXY2LjcyMWgxLjA1NmMuODUgMCAxLjUwMi0uMjY1IDEuOTU2LS43OTcuNDU1LS41My42ODYtMS4yOTQuNjk0LTIuMjg4di0uNTE4YzAtMS4wMTEtLjIyLTEuNzg0LS42NTktMi4zMTgtLjQ0LS41MzQtMS4wNzgtLjgtMS45MTQtLjhoLTEuMTMzem0tMS42MiA4LjAxNFY2Ni4zaDIuNzUzYy44MjQgMCAxLjU1NS4xODMgMi4xOTIuNTVhMy43NjIgMy43NjIgMCAwMTEuNDgzIDEuNTYyYy4zNS42NzQuNTI0IDEuNDQ3LjUyNCAyLjMxOHYuNDY3YzAgLjg4My0uMTc2IDEuNjYtLjUyOCAyLjMzYTMuNzExIDMuNzExIDAgMDEtMS41MDQgMS41NWMtLjY1MS4zNjItMS4zOTcuNTQzLTIuMjM3LjU0M2gtMi42ODJ6TTEzNy4yNCA3MS40NThoLTMuODI4djIuODY4aDQuNDc1djEuMjkzaC02LjA5NVY2Ni4zaDYuMDV2MS4zMDZoLTQuNDN2Mi41NzNoMy44Mjh6TTE1OS44MiA3NC4zMjZoNC4yMzJ2MS4yOTNIMTU4LjJWNjYuM2gxLjYyek0xNzguNTcgNzAuNzE2YzAtMS4wMzMtLjE5Ni0xLjgyNS0uNTg2LTIuMzc1LS4zOS0uNTUtLjk0NC0uODI2LTEuNjYxLS44MjYtLjcgMC0xLjI0OC4yNzQtMS42NDMuODIzLS4zOTMuNTQ4LS41OTYgMS4zMjMtLjYwNSAyLjMyN3YuNTM3YzAgMS4wMjUuMiAxLjgxNi42IDIuMzc1LjM5OC41Ni45NTIuODM5IDEuNjYuODM5LjcxNyAwIDEuMjY4LS4yNzMgMS42NTUtLjgyLjM4Ni0uNTQ2LjU4LTEuMzQ0LjU4LTIuMzk0di0uNDg2em0xLjYxOS40ODZjMCAuOTE0LS4xNTggMS43MTUtLjQ3NCAyLjQwNC0uMzE2LjY5LS43NjcgMS4yMTgtMS4zNTMgMS41ODgtLjU4Ny4zNjgtMS4yNjMuNTUzLTIuMDI3LjU1My0uNzU0IDAtMS40MjgtLjE4NS0yLjAyLS41NTMtLjU5LS4zNy0xLjA0Ny0uODk1LTEuMzY5LTEuNTc4LS4zMjItLjY4My0uNDg1LTEuNDctLjQ5LTIuMzYzdi0uNTI0YzAtLjkwOS4xNjItMS43MTEuNDgzLTIuNDA4LjMyMy0uNjk1Ljc3Ny0xLjIyNyAxLjM2NC0xLjU5Ni41ODctLjM3IDEuMjYtLjU1NCAyLjAyLS41NTQuNzU5IDAgMS40MzIuMTgzIDIuMDE5LjU0Ny41ODcuMzY1IDEuMDQuODkgMS4zNiAxLjU3NS4zMi42ODUuNDgzIDEuNDgyLjQ4NyAyLjM5di41MnpNMTk2LjgxMSA3NC40MWMtLjMzNy40MzktLjgwNC43NzItMS40MDEuOTk4LS41OTcuMjI3LTEuMjc2LjM0LTIuMDM1LjM0LS43ODIgMC0xLjQ3My0uMTc4LTIuMDc1LS41MzJhMy41MzUgMy41MzUgMCAwMS0xLjM5Mi0xLjUyYy0uMzI2LS42Ni0uNDk2LTEuNDI5LS41MS0yLjMwOHYtLjczYzAtMS40MDguMzM4LTIuNTA4IDEuMDEyLTMuMy42NzUtLjc5MiAxLjYxNi0xLjE4NyAyLjgyMy0xLjE4NyAxLjAzNyAwIDEuODYxLjI1NyAyLjQ3Mi43Ny42MS41MTYuOTc3IDEuMjU1IDEuMSAyLjIyaC0xLjU4N2MtLjE4LTEuMTIzLS44My0xLjY4NC0xLjk1Mi0xLjY4NC0uNzI2IDAtMS4yNzguMjYxLTEuNjU2Ljc4My0uMzc3LjUyMy0uNTcyIDEuMjktLjU4NSAyLjI5OXYuNzE2YzAgMS4wMDcuMjEyIDEuNzg4LjYzNyAyLjM0NS40MjUuNTU2IDEuMDE0LjgzNCAxLjc3LjgzNC44MjggMCAxLjQxNi0uMTg3IDEuNzY2LS41NjN2LTEuODI0aC0xLjkydi0xLjIzaDMuNTMzdjMuNTcyek0yMDYuNTU0IDc1LjYyaDEuNjEydi05LjMyMWgtMS42MTJ6TTIyMi44OTUgNzMuMjJjMC0uNDExLS4xNDQtLjcyNy0uNDMyLS45NDktLjI4OS0uMjIxLS44MDktLjQ0NS0xLjU2LS42NzItLjc1LS4yMjUtMS4zNDgtLjQ3Ny0xLjc5Mi0uNzU1LS44NS0uNTM0LTEuMjczLTEuMjMtMS4yNzMtMi4wODYgMC0uNzUyLjMwNi0xLjM3LjkxOC0xLjg1Ny42MTItLjQ4NyAxLjQwOC0uNzMgMi4zODQtLjczLjY1IDAgMS4yMjcuMTIgMS43MzYuMzU4LjUwNy4yNC45MDYuNTggMS4xOTYgMS4wMjEuMjkxLjQ0Mi40MzYuOTMyLjQzNiAxLjQ3aC0xLjYxM2MwLS40ODctLjE1Mi0uODY3LS40NTgtMS4xNDMtLjMwNi0uMjc1LS43NDEtLjQxMy0xLjMxLS40MTMtLjUyOSAwLS45MzkuMTEzLTEuMjMyLjM0LS4yOTIuMjI1LS40MzguNTQxLS40MzguOTQ3IDAgLjM0LjE1OC42MjYuNDczLjg1NC4zMTYuMjI4LjgzNy40NTEgMS41NjMuNjY2LjcyNS4yMTYgMS4zMDcuNDYxIDEuNzQ3LjczNy40NC4yNzQuNzYyLjU5Ljk2Ni45NDYuMjA2LjM1Ny4zMDguNzc0LjMwOCAxLjI1MiAwIC43NzctLjI5NyAxLjM5NS0uODkyIDEuODUzLS41OTYuNDYtMS40MDQuNjg4LTIuNDI0LjY4OGE0LjU1MiA0LjU1MiAwIDAxLTEuODYtLjM3NGMtLjU2NS0uMjUtMS4wMDQtLjU5NC0xLjMxOC0xLjAzNC0uMzE0LS40NC0uNDctLjk1Mi0uNDctMS41MzZoMS42MTljMCAuNTMuMTc1LjkzOC41MjUgMS4yMjkuMzUuMjkuODUuNDM1IDEuNTA0LjQzNS41NjMgMCAuOTg3LS4xMTUgMS4yNy0uMzQyLjI4NC0uMjI4LjQyNy0uNTMuNDI3LS45MDZNMjQwLjUzNSA2Ny42MDVoLTIuOTA2djguMDE0aC0xLjYwN3YtOC4wMTRoLTIuODhWNjYuM2g3LjM5M3pNMjQ5LjcyIDc1LjYyaDEuNjEzdi05LjMyMWgtMS42MTN6TTI2OC4zMDIgNzIuNTg2Yy0uMDk1Ljk5My0uNDYyIDEuNzctMS4xMDIgMi4zMjYtLjY0LjU1Ny0xLjQ5MS44MzUtMi41NTQuODM1LS43NDIgMC0xLjM5Ny0uMTc2LTEuOTYyLS41MjgtLjU2NS0uMzUyLTEuMDAyLS44NTItMS4zMDktMS41LS4zMDctLjY1LS40NjYtMS40MDItLjQ4LTIuMjZ2LS44NzFjMC0uODc5LjE1NS0xLjY1My40NjctMi4zMjQuMzEyLS42Ny43NTktMS4xODYgMS4zNDEtMS41NDguNTgzLS4zNjQgMS4yNTctLjU0NSAyLjAyLS41NDUgMS4wMyAwIDEuODU3LjI3OCAyLjQ4NC44MzUuNjI3LjU1OC45OTIgMS4zNDYgMS4wOTUgMi4zNjZoLTEuNjEzYy0uMDc4LS42Ny0uMjczLTEuMTUzLS41ODYtMS40NS0uMzE0LS4yOTYtLjc3NC0uNDQ0LTEuMzgtLjQ0NC0uNzA0IDAtMS4yNDUuMjU2LTEuNjIyLjc3MS0uMzc4LjUxNS0uNTcxIDEuMjctLjU4IDIuMjY1di44MjdjMCAxLjAwOC4xOCAxLjc3Ni41NCAyLjMwNi4zNjEuNTMuODkuNzk0IDEuNTg1Ljc5NC42MzYgMCAxLjExNC0uMTQyIDEuNDM1LS40MjguMzE5LS4yODYuNTIyLS43NjIuNjA4LTEuNDI3aDEuNjEzek0yODIuNDg1IDczLjIyYzAtLjQxMS0uMTQ0LS43MjctLjQzMi0uOTQ5LS4yODgtLjIyMS0uODA4LS40NDUtMS41Ni0uNjcyLS43NS0uMjI1LTEuMzQ4LS40NzctMS43OTItLjc1NS0uODQ5LS41MzQtMS4yNzMtMS4yMy0xLjI3My0yLjA4NiAwLS43NTIuMzA2LTEuMzcuOTE4LTEuODU3LjYxMi0uNDg3IDEuNDA4LS43MyAyLjM4NS0uNzMuNjQ4IDAgMS4yMjcuMTIgMS43MzUuMzU4LjUwNy4yNC45MDcuNTggMS4xOTYgMS4wMjEuMjkxLjQ0Mi40MzYuOTMyLjQzNiAxLjQ3aC0xLjYxM2MwLS40ODctLjE1Mi0uODY3LS40NTgtMS4xNDMtLjMwNS0uMjc1LS43NC0uNDEzLTEuMzEtLjQxMy0uNTI4IDAtLjkzOS4xMTMtMS4yMzIuMzQtLjI5LjIyNS0uNDM4LjU0MS0uNDM4Ljk0NyAwIC4zNC4xNTguNjI2LjQ3NC44NTQuMzE1LjIyOC44MzYuNDUxIDEuNTYyLjY2Ni43MjUuMjE2IDEuMzA3LjQ2MSAxLjc0Ny43MzcuNDQuMjc0Ljc2Mi41OS45NjYuOTQ2LjIwNi4zNTcuMzA4Ljc3NC4zMDggMS4yNTIgMCAuNzc3LS4yOTcgMS4zOTUtLjg5MiAxLjg1My0uNTk2LjQ2LTEuNDA0LjY4OC0yLjQyMy42ODhhNC41NTUgNC41NTUgMCAwMS0xLjg2LS4zNzRjLS41NjYtLjI1LTEuMDA1LS41OTQtMS4zMTktMS4wMzQtLjMxNC0uNDQtLjQ3LS45NTItLjQ3LTEuNTM2aDEuNjE5YzAgLjUzLjE3NS45MzguNTI1IDEuMjI5LjM1LjI5Ljg1Mi40MzUgMS41MDUuNDM1LjU2MyAwIC45ODYtLjExNSAxLjI3LS4zNDIuMjgzLS4yMjguNDI2LS41My40MjYtLjkwNk0yODcuMyAyMy4yMjJjLTEuOTg5IDAtMy44LS41My01LjM5Ny0xLjQ2NC42NjcuMDA4IDEuNTItLjEwNyAyLjE1NS0uMjM5Ljc0Ni0uMTYgMS40NC0uNDIzIDIuMTMxLS43MDYuOTMtLjM4MiAxLjg0Mi0uODc2IDIuNTUzLTEuNzEuNTQ4LS42MjQgMS4xODctMS4yMjQgMS44NjYtMS42NzEuNzA1LS40ODggMS40NS0uODk4IDIuMjIyLTEuMjQ1LjI3Mi0uMTE2LjU2NC0uMjIuODc3LS4yMTVhNC4wMSA0LjAxIDAgMDAxLjU1Ni0uMzgyYy40MDQtLjEzMS44LS4yNDYgMS4yMTgtLjMyNC4wNTItLjAzMi4xMzUtLjAyNi4xNTItLjEuMDA3LS4xNC0uMTUyLS4wNzYtLjIyOC0uMTE1LS41MzMtLjExLTEuMDM0LS4zMTEtMS41MzMtLjUwOWEyLjA5IDIuMDkgMCAwMC0xLjAyMy0uMDJjLS41MDMuMTEzLS45MjguNDE2LTEuMzQ2LjcyMi0uNjYuNTI0LTEuMzY4Ljk4OC0yLjE0MyAxLjI4Ny0uNTUuMjQtMS4xNDIuMzc1LTEuNzUuNDY4LS4xNTYuMDEzLS4zMzYuMDU3LS40ODcgMCAuNDktLjMgMS4wMjUtLjYwOCAxLjM5My0xLjEwMi4zMjQtLjM3My41NjgtLjgwNS45My0xLjE0MmExNS4xNiAxNS4xNiAwIDAxMS42NjYtMS4yMTVsMS4zNy0uNzc1Yy4yNzMtLjE1My41NzMtLjI3Mi44NzgtLjM0NS4yMDItLjA1NC40MDktLjA4Mi42MTgtLjA4Mi41MzUtLjAwNSAxLjExMS0uMzk3IDEuNjg0LS41Ny4yMzctLjA3Mi41MDQtLjA5My43NDEtLjE5LjA0LS4wMzIuMDg1LS4wOC4wNTYtLjEzNWwtLjA1Ni0uMDM1Yy0uNjQ5LS4wMzgtMS4yMTctLjI4Ny0xLjgyLS40NTdhMi4zMjIgMi4zMjIgMCAwMC0xLjUwMi4yYy0uNDcyLjI5OC0uODguNjkzLTEuMzQgMS4wMDUtLjEzLjA5LS4yNTkuMTczLS4zOTIuMjY0LS41NC4zNTQtMS4wOTguNjg0LTEuNzE2Ljg1NC0uNTY5LjE4OS0xLjE4LjI0NS0xLjgwMy4yMzZhLjU5NS41OTUgMCAwMS0uNTMtLjMwMyAyLjE5OCAyLjE5OCAwIDAxLS4yMTktLjc4N2MtLjAyNC0uMTctLjAzMi0uMzQyLS4wNDUtLjUxNS0uMDE1LS40OTUtLjAzNS0xLjA1Ny4wNDgtMS41NS4wNC0uNDYuMjI3LS45LjE0Ny0xLjM3Ny0uMTEzLS40MTQtLjY2NS0uODktMS45MjMtMS45MzYtMS4yMzQtMS4xMjQtMi41OS0yLjU2LTMuMjUzLTMuNzY1LS4wNjUtLjExNi0uMTQzLS4yOTUtLjE3OC0uMy0uMTA2LS4wMjctLjE2NS4wNzgtLjIyMS4xNDUtLjUxLjcxNS0uNzU2IDEuNjAxLS41NzYgMi41Mi4xNzQuOTIzLjYwOCAxLjcxNiAxLjI1IDIuNDUuMzMyLjM4Ni43NDMuOTQ5LjkyNiAxLjMzNy4xNjkuMzg0LjI2OC44MDUuMjEgMS4yNDFsLS45OS0uNzJzLS40Mi0uMjg5LS45NzMtLjcwOGMtLjU1My0uNDItMS4xMDMtLjcxNS0yLjAyOS0xLjc1OC0uMDI3LS4wNDQtLjA3Mi0uMDUtLjEwNi0uMDI1LS4wODYuMDUtLjA5Ny4xNTItLjEyMS4yOTEtLjE1OCAxLjA3LS4yMTQgMi4zMDguMzg0IDMuMjA0LjM1NS41MjMuNzkgMS4wMDggMS4yNTMgMS40NjYuMy4yOTEuNjE3LjU3My45MzguODQ4LjMwMi4yOC42NC41NjguNjYxLjk4NS4wNjcuNDYxLS4xMjcuODQxLS4yOSAxLjIyNi0uMTY4LjMxMy0uMzQxLjY0NC0uNjI2Ljg5LS40LjI0NS0uOTYuMDkzLTEuNDI2LjEwNC0uMzI1LjAxOS0uNTQuMzUtLjY4Ny41OTYtLjE2OC4zMTctLjM4LjYzMS0uMzA1IDEuMDQ0LjA5LjQ4LjI1My44NTUuMzggMS4wNTguMDY1LjA4OC4xNi4yMDguMjg1LjE4LjIxMy0uMDM0LjQxNC0uMTI4LjU3MS0uMjcuOTA0LS44MTggMS4zMTUtMS4wODUgMi4zMjEtMS4zMzEtLjU4Mi4yODMtMS4wNjUuOTQ3LTEuMjEzIDEuMTEtLjgwNi45MTktMS41MzIgMS4zLTIuNjcgMS4wOTItLjI5LS4wNi0uNDA0LS4xNDEtLjQwNC0uMTQxLTEuMDY3LTEuMTMyLTIuOTI5LTMuNzEyLTIuOTI5LTcuMzkxIDAtNS45NjggNC44NDItMTAuODA3IDEwLjgxLTEwLjgwNyA1Ljk2MyAwIDEwLjggNC44MzkgMTAuOCAxMC44MDcgMCA1Ljc3OS00LjkyNyAxMC44MDItMTAuOCAxMC44MDJNMjg3LjMxMiAwYy02LjgyOCAwLTEyLjM4NCA1LjU1Ni0xMi4zODQgMTIuMzg1czUuNTU2IDEyLjM4NCAxMi4zODQgMTIuMzg0YzYuODMgMCAxMi4zODYtNS41NTUgMTIuMzg2LTEyLjM4NEMyOTkuNjk5IDUuNTU2IDI5NC4xNDMgMCAyODcuMzEzIDAiPjwvcGF0aD48L2c+PC9zdmc+" alt="Hellmann">
+      <span class="x">×</span>
+      <span class="ta">TaquillApp<small>para Empresas</small></span>
+    </a>
+    <nav class="links">
+      <a href="#como">Cómo funciona</a>
+      <a href="#catalogo">Catálogo</a>
+      <a href="#ahorro">Tu ahorro</a>
+      <a href="#faq">Preguntas</a>
+    </nav>
+    <button class="cart-btn" id="cartBtn" aria-label="Abrir carrito">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9a2 2 0 0 0 2-2V5h14v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2H5v-2a2 2 0 0 0-2-2z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg>
+      <span class="lbl">Mis folios</span>
+      <span class="count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<main id="inicio">
+<!-- HERO -->
+<section class="hero" style="padding:0">
+  <img class="mark" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjkiIGhlaWdodD0iMjkiIHZpZXdCb3g9IjI3MSAwIDI5IDI5IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxnIGZpbGw9IiMwMDRDOTkiIGZpbGwtcnVsZT0iZXZlbm9kZCI+PHBhdGggZD0iTTEyLjc2NyA1OS4wM0wwIDU5LjAzMi4wMDIgOS41NjhIMTIuNzZsLjA2NiAxNC4zNSAxMS4xNDMuMDAxYzIuMjA2IDAgNC40ODMgMS4yMzkgNS4xMDMgMy45OS42MjcgMi43ODIgNy4xNyAzMS4xMDkgNy4xNyAzMS4xMDlsLTEzLjEwNi4wMDQtNS43LTI0LjY5OWMtLjUxMi0yLjI1LS44NzYtMi40MjYtMS45MTktMi40MjNsLTIuNzQ5LS4wMDNWNTkuMDN6TTcxLjIwNCAyNy45MWEzLjk5IDMuOTkgMCAwMC0zLjk4OS0zLjk5bC0yNC43MjMuMDA2YTMuOTkgMy45OSAwIDAwLTMuOTg5IDMuOTl2MjcuMTI2YTMuOTg4IDMuOTg4IDAgMDAzLjk4OSAzLjk5bDI0LjczLS4wMTNhMy45ODggMy45ODggMCAwMDMuOTg4LTMuOTg4bC0uMDAyLTMuOTg3LTE4Ljc1LjAwNWExLjE5NSAxLjE5NSAwIDAxLTEuMTk2LTEuMTk2di00LjM4MmwxOS45NDYtLjAxMi0uMDA0LTE3LjU1em0tMTkuOTM2IDkuNTk2VjMzLjFjMC0uNjYuNTM2LTEuMTk3IDEuMTk2LTEuMTk3aDQuNzljLjY2IDAgMS4xOTYuNTM2IDEuMTk2IDEuMTk3djQuNDA3aC03LjE4MnpNODkuMzQzIDU5LjAxOGwtMTIuNzY3LjAwMi4wMDItNDkuNDUxIDEyLjc1OS0uMDAxek0xMDcuNDkyIDU5LjAxOGwtMTIuNzY3LjAwMi4wMDItNDkuNDUxIDEyLjc1OC0uMDAxek0xNDUuNTgyIDU5LjAyNWwtMTIuNzIuMDA0LS4wMzYtMjcuMTItNy4xODEuMDAxLS4wMDcgMjcuMTIyLTEyLjc1Ni4wMDQuMDAyLTM1LjEwNiA0My45LS4wMDFjMi4yMDUgMCA0LjQ4MyAxLjI0IDUuMTAyIDMuOTkuNjI3IDIuNzggNy4xNzIgMzEuMTA2IDcuMTcyIDMxLjEwNmwtMTMuMTA4LjAwNi01LjctMjQuNjk3Yy0uNTExLTIuMjUxLS44NzUtMi40MjYtMS45Mi0yLjQyNGwtMi43NDctLjAwMi0uMDAxIDI3LjExN3pNMTkxLjI2IDQ1LjQ1aC01Ljk4NWMtLjY2IDAtMS4xOTUuNTM3LTEuMTk1IDEuMTk3djMuMjAxYzAgLjY2Mi41MzUgMS4xOTYgMS4xOTUgMS4xOTZoNS45ODV2LTUuNTkzem0tMTkuOTQ3LTE3LjU0YTMuOTkgMy45OSAwIDAxMy45OS0zLjk5bDI0LjcyOS0uMDExYTMuOTkgMy45OSAwIDAxMy45OSAzLjk5bC0uMDAzIDMxLjEyaC0yOC43MWEzLjk4NyAzLjk4NyAwIDAxLTMuOTg5LTMuOTg4bC0uMDA3LTEzLjU2N2EzLjk5IDMuOTkgMCAwMTMuOTktMy45ODhsMTUuOTU4LS4wMDV2LTQuMzg0YzAtLjY2Mi0uNTM2LTEuMTk3LTEuMTk2LTEuMTk3bC0xOC43NDkuMDA2LS4wMDMtMy45ODZ6TTIyMi4xNyA1OS4wMThsLTEyLjc2OC4wMDIuMDAyLTM1LjEgMjMuOTY3LS4wMDFjMi4yMDcgMCA0LjQ4MiAxLjIzOSA1LjEwMiAzLjk5LjYyNyAyLjc4MiA3LjE3IDMxLjEwOSA3LjE3IDMxLjEwOWwtMTMuMTA3LjAwNC01LjctMjQuNjk5Yy0uNTEtMi4yNS0uODc1LTIuNDI2LTEuOTE4LTIuNDIzbC0yLjc0OS0uMDAzdjI3LjEyek0yNjAuNjI5IDU5LjAxOGwtMTIuNzY2LjAwMi4wMDItMzUuMSAyMy45NjYtLjAwMWMyLjIwNSAwIDQuNDg0IDEuMjM5IDUuMTAyIDMuOTkuNjI2IDIuNzgyIDcuMTcgMzEuMTA5IDcuMTcgMzEuMTA5bC0xMy4xMDcuMDA0LTUuNy0yNC42OTljLS41MS0yLjI1LS44NzUtMi40MjYtMS45MTctMi40MjNsLTIuNzQ5LS4wMDMtLjAwMSAyNy4xMnoiIGZpbGw9IiNFMjIxMTgiPjwvcGF0aD48cGF0aCBmaWxsPSIjMDA0Qjk5IiBkPSJNNy45NSA3My4zMTVsMS40MzQtNy4wMTZoMS42MDdsLTIuMTUgOS4zMkg3LjI5bC0xLjc3My02LjgwNC0xLjgxMiA2LjgwNUgyLjE1MUwwIDY2LjNoMS42MDdMMy4wNTMgNzMuM2wxLjc4LTcuMDAySDYuMTl6TTI1Ljg2IDcwLjcxNmMwLTEuMDMzLS4xOTUtMS44MjUtLjU4Ni0yLjM3NS0uMzktLjU1LS45NDQtLjgyNi0xLjY2LS44MjYtLjcgMC0xLjI0OC4yNzQtMS42NDMuODIzLS4zOTQuNTQ4LS41OTYgMS4zMjMtLjYwNCAyLjMyN3YuNTM3YzAgMS4wMjUuMTk5IDEuODE2LjU5OCAyLjM3NS4zOTkuNTYuOTUyLjgzOSAxLjY2LjgzOS43MTggMCAxLjI3LS4yNzMgMS42NTUtLjgyLjM4Ny0uNTQ2LjU4LTEuMzQ0LjU4LTIuMzk0di0uNDg2em0xLjYyLjQ4NmMwIC45MTQtLjE1OCAxLjcxNS0uNDc0IDIuNDA0LS4zMTYuNjktLjc2NyAxLjIxOC0xLjM1NCAxLjU4OC0uNTg3LjM2OC0xLjI2Mi41NTMtMi4wMjYuNTUzLS43NTUgMC0xLjQyOC0uMTg1LTIuMDItLjU1My0uNTktLjM3LTEuMDQ4LS44OTUtMS4zNy0xLjU3OC0uMzIyLS42ODMtLjQ4NS0xLjQ3LS40ODktMi4zNjN2LS41MjRjMC0uOTA5LjE2LTEuNzExLjQ4My0yLjQwOC4zMjItLjY5NS43NzYtMS4yMjcgMS4zNjMtMS41OTYuNTg3LS4zNyAxLjI2LS41NTQgMi4wMi0uNTU0czEuNDMzLjE4MyAyLjAyLjU0N2MuNTg2LjM2NSAxLjA0Ljg5IDEuMzYgMS41NzUuMzIuNjg1LjQ4MiAxLjQ4Mi40ODcgMi4zOXYuNTJ6TTM4LjU3OCA3MC43MjloMS42NjRjLjU0NyAwIC45NzQtLjEzOCAxLjI4LS40MTMuMzA4LS4yNzYuNDYxLS42NTIuNDYxLTEuMTMgMC0uNDk5LS4xNDItLjg4NS0uNDI1LTEuMTU4LS4yODQtLjI3NC0uNzA4LS40MTQtMS4yNy0uNDIzaC0xLjcxdjMuMTI0em0xLjgwNSAxLjMwNmgtMS44MDV2My41ODRoLTEuNjJWNjYuM2gzLjI3OGMxLjA3NSAwIDEuOTA1LjI0MiAyLjQ5LjcyNC41ODUuNDgzLjg3NyAxLjE4MS44NzcgMi4wOTUgMCAuNjIzLS4xNSAxLjE0Ni0uNDUxIDEuNTY3LS4zMDEuNDItLjcyLjc0NC0xLjI1OC45N2wyLjA5NCAzLjg4di4wODRoLTEuNzM2bC0xLjg3LTMuNTg0ek01NC42MjUgNzQuMzI2aDQuMjMxdjEuMjkzaC01Ljg1VjY2LjNoMS42MnpNNjkuNTg0IDY3LjYwNXY2LjcyMWgxLjA1NmMuODQ5IDAgMS41LS4yNjUgMS45NTUtLjc5Ny40NTQtLjUzLjY4Ni0xLjI5NC42OTQtMi4yODh2LS41MThjMC0xLjAxMS0uMjE5LTEuNzg0LS42NTgtMi4zMTgtLjQ0LS41MzQtMS4wNzgtLjgtMS45MTUtLjhoLTEuMTMyem0tMS42MiA4LjAxNFY2Ni4zaDIuNzUyYy44MjQgMCAxLjU1NC4xODMgMi4xOTMuNTVhMy43NjYgMy43NjYgMCAwMTEuNDgyIDEuNTYyYy4zNS42NzQuNTI1IDEuNDQ3LjUyNSAyLjMxOHYuNDY3YzAgLjg4My0uMTc2IDEuNjYtLjUyOCAyLjMzYTMuNzA5IDMuNzA5IDAgMDEtMS41MDUgMS41NWMtLjY1LjM2Mi0xLjM5Ni41NDMtMi4yMzcuNTQzaC0yLjY4M3pNOTEuNzA1IDczLjMxNWwxLjQzNC03LjAxNmgxLjYwN2wtMi4xNSA5LjMyaC0xLjU1bC0xLjc3My02LjgwNC0xLjgxMiA2LjgwNWgtMS41NTVsLTIuMTUyLTkuMzJoMS42MDdsMS40NDcgNy4wMDEgMS43OC03LjAwMmgxLjM1N3pNMTAzLjg5MiA3NS42MmgxLjYxM3YtOS4zMjFoLTEuNjEzek0xMTYuOTgxIDY3LjYwNXY2LjcyMWgxLjA1NmMuODUgMCAxLjUwMi0uMjY1IDEuOTU2LS43OTcuNDU1LS41My42ODYtMS4yOTQuNjk0LTIuMjg4di0uNTE4YzAtMS4wMTEtLjIyLTEuNzg0LS42NTktMi4zMTgtLjQ0LS41MzQtMS4wNzgtLjgtMS45MTQtLjhoLTEuMTMzem0tMS42MiA4LjAxNFY2Ni4zaDIuNzUzYy44MjQgMCAxLjU1NS4xODMgMi4xOTIuNTVhMy43NjIgMy43NjIgMCAwMTEuNDgzIDEuNTYyYy4zNS42NzQuNTI0IDEuNDQ3LjUyNCAyLjMxOHYuNDY3YzAgLjg4My0uMTc2IDEuNjYtLjUyOCAyLjMzYTMuNzExIDMuNzExIDAgMDEtMS41MDQgMS41NWMtLjY1MS4zNjItMS4zOTcuNTQzLTIuMjM3LjU0M2gtMi42ODJ6TTEzNy4yNCA3MS40NThoLTMuODI4djIuODY4aDQuNDc1djEuMjkzaC02LjA5NVY2Ni4zaDYuMDV2MS4zMDZoLTQuNDN2Mi41NzNoMy44Mjh6TTE1OS44MiA3NC4zMjZoNC4yMzJ2MS4yOTNIMTU4LjJWNjYuM2gxLjYyek0xNzguNTcgNzAuNzE2YzAtMS4wMzMtLjE5Ni0xLjgyNS0uNTg2LTIuMzc1LS4zOS0uNTUtLjk0NC0uODI2LTEuNjYxLS44MjYtLjcgMC0xLjI0OC4yNzQtMS42NDMuODIzLS4zOTMuNTQ4LS41OTYgMS4zMjMtLjYwNSAyLjMyN3YuNTM3YzAgMS4wMjUuMiAxLjgxNi42IDIuMzc1LjM5OC41Ni45NTIuODM5IDEuNjYuODM5LjcxNyAwIDEuMjY4LS4yNzMgMS42NTUtLjgyLjM4Ni0uNTQ2LjU4LTEuMzQ0LjU4LTIuMzk0di0uNDg2em0xLjYxOS40ODZjMCAuOTE0LS4xNTggMS43MTUtLjQ3NCAyLjQwNC0uMzE2LjY5LS43NjcgMS4yMTgtMS4zNTMgMS41ODgtLjU4Ny4zNjgtMS4yNjMuNTUzLTIuMDI3LjU1My0uNzU0IDAtMS40MjgtLjE4NS0yLjAyLS41NTMtLjU5LS4zNy0xLjA0Ny0uODk1LTEuMzY5LTEuNTc4LS4zMjItLjY4My0uNDg1LTEuNDctLjQ5LTIuMzYzdi0uNTI0YzAtLjkwOS4xNjItMS43MTEuNDgzLTIuNDA4LjMyMy0uNjk1Ljc3Ny0xLjIyNyAxLjM2NC0xLjU5Ni41ODctLjM3IDEuMjYtLjU1NCAyLjAyLS41NTQuNzU5IDAgMS40MzIuMTgzIDIuMDE5LjU0Ny41ODcuMzY1IDEuMDQuODkgMS4zNiAxLjU3NS4zMi42ODUuNDgzIDEuNDgyLjQ4NyAyLjM5di41MnpNMTk2LjgxMSA3NC40MWMtLjMzNy40MzktLjgwNC43NzItMS40MDEuOTk4LS41OTcuMjI3LTEuMjc2LjM0LTIuMDM1LjM0LS43ODIgMC0xLjQ3My0uMTc4LTIuMDc1LS41MzJhMy41MzUgMy41MzUgMCAwMS0xLjM5Mi0xLjUyYy0uMzI2LS42Ni0uNDk2LTEuNDI5LS41MS0yLjMwOHYtLjczYzAtMS40MDguMzM4LTIuNTA4IDEuMDEyLTMuMy42NzUtLjc5MiAxLjYxNi0xLjE4NyAyLjgyMy0xLjE4NyAxLjAzNyAwIDEuODYxLjI1NyAyLjQ3Mi43Ny42MS41MTYuOTc3IDEuMjU1IDEuMSAyLjIyaC0xLjU4N2MtLjE4LTEuMTIzLS44My0xLjY4NC0xLjk1Mi0xLjY4NC0uNzI2IDAtMS4yNzguMjYxLTEuNjU2Ljc4My0uMzc3LjUyMy0uNTcyIDEuMjktLjU4NSAyLjI5OXYuNzE2YzAgMS4wMDcuMjEyIDEuNzg4LjYzNyAyLjM0NS40MjUuNTU2IDEuMDE0LjgzNCAxLjc3LjgzNC44MjggMCAxLjQxNi0uMTg3IDEuNzY2LS41NjN2LTEuODI0aC0xLjkydi0xLjIzaDMuNTMzdjMuNTcyek0yMDYuNTU0IDc1LjYyaDEuNjEydi05LjMyMWgtMS42MTJ6TTIyMi44OTUgNzMuMjJjMC0uNDExLS4xNDQtLjcyNy0uNDMyLS45NDktLjI4OS0uMjIxLS44MDktLjQ0NS0xLjU2LS42NzItLjc1LS4yMjUtMS4zNDgtLjQ3Ny0xLjc5Mi0uNzU1LS44NS0uNTM0LTEuMjczLTEuMjMtMS4yNzMtMi4wODYgMC0uNzUyLjMwNi0xLjM3LjkxOC0xLjg1Ny42MTItLjQ4NyAxLjQwOC0uNzMgMi4zODQtLjczLjY1IDAgMS4yMjcuMTIgMS43MzYuMzU4LjUwNy4yNC45MDYuNTggMS4xOTYgMS4wMjEuMjkxLjQ0Mi40MzYuOTMyLjQzNiAxLjQ3aC0xLjYxM2MwLS40ODctLjE1Mi0uODY3LS40NTgtMS4xNDMtLjMwNi0uMjc1LS43NDEtLjQxMy0xLjMxLS40MTMtLjUyOSAwLS45MzkuMTEzLTEuMjMyLjM0LS4yOTIuMjI1LS40MzguNTQxLS40MzguOTQ3IDAgLjM0LjE1OC42MjYuNDczLjg1NC4zMTYuMjI4LjgzNy40NTEgMS41NjMuNjY2LjcyNS4yMTYgMS4zMDcuNDYxIDEuNzQ3LjczNy40NC4yNzQuNzYyLjU5Ljk2Ni45NDYuMjA2LjM1Ny4zMDguNzc0LjMwOCAxLjI1MiAwIC43NzctLjI5NyAxLjM5NS0uODkyIDEuODUzLS41OTYuNDYtMS40MDQuNjg4LTIuNDI0LjY4OGE0LjU1MiA0LjU1MiAwIDAxLTEuODYtLjM3NGMtLjU2NS0uMjUtMS4wMDQtLjU5NC0xLjMxOC0xLjAzNC0uMzE0LS40NC0uNDctLjk1Mi0uNDctMS41MzZoMS42MTljMCAuNTMuMTc1LjkzOC41MjUgMS4yMjkuMzUuMjkuODUuNDM1IDEuNTA0LjQzNS41NjMgMCAuOTg3LS4xMTUgMS4yNy0uMzQyLjI4NC0uMjI4LjQyNy0uNTMuNDI3LS45MDZNMjQwLjUzNSA2Ny42MDVoLTIuOTA2djguMDE0aC0xLjYwN3YtOC4wMTRoLTIuODhWNjYuM2g3LjM5M3pNMjQ5LjcyIDc1LjYyaDEuNjEzdi05LjMyMWgtMS42MTN6TTI2OC4zMDIgNzIuNTg2Yy0uMDk1Ljk5My0uNDYyIDEuNzctMS4xMDIgMi4zMjYtLjY0LjU1Ny0xLjQ5MS44MzUtMi41NTQuODM1LS43NDIgMC0xLjM5Ny0uMTc2LTEuOTYyLS41MjgtLjU2NS0uMzUyLTEuMDAyLS44NTItMS4zMDktMS41LS4zMDctLjY1LS40NjYtMS40MDItLjQ4LTIuMjZ2LS44NzFjMC0uODc5LjE1NS0xLjY1My40NjctMi4zMjQuMzEyLS42Ny43NTktMS4xODYgMS4zNDEtMS41NDguNTgzLS4zNjQgMS4yNTctLjU0NSAyLjAyLS41NDUgMS4wMyAwIDEuODU3LjI3OCAyLjQ4NC44MzUuNjI3LjU1OC45OTIgMS4zNDYgMS4wOTUgMi4zNjZoLTEuNjEzYy0uMDc4LS42Ny0uMjczLTEuMTUzLS41ODYtMS40NS0uMzE0LS4yOTYtLjc3NC0uNDQ0LTEuMzgtLjQ0NC0uNzA0IDAtMS4yNDUuMjU2LTEuNjIyLjc3MS0uMzc4LjUxNS0uNTcxIDEuMjctLjU4IDIuMjY1di44MjdjMCAxLjAwOC4xOCAxLjc3Ni41NCAyLjMwNi4zNjEuNTMuODkuNzk0IDEuNTg1Ljc5NC42MzYgMCAxLjExNC0uMTQyIDEuNDM1LS40MjguMzE5LS4yODYuNTIyLS43NjIuNjA4LTEuNDI3aDEuNjEzek0yODIuNDg1IDczLjIyYzAtLjQxMS0uMTQ0LS43MjctLjQzMi0uOTQ5LS4yODgtLjIyMS0uODA4LS40NDUtMS41Ni0uNjcyLS43NS0uMjI1LTEuMzQ4LS40NzctMS43OTItLjc1NS0uODQ5LS41MzQtMS4yNzMtMS4yMy0xLjI3My0yLjA4NiAwLS43NTIuMzA2LTEuMzcuOTE4LTEuODU3LjYxMi0uNDg3IDEuNDA4LS43MyAyLjM4NS0uNzMuNjQ4IDAgMS4yMjcuMTIgMS43MzUuMzU4LjUwNy4yNC45MDcuNTggMS4xOTYgMS4wMjEuMjkxLjQ0Mi40MzYuOTMyLjQzNiAxLjQ3aC0xLjYxM2MwLS40ODctLjE1Mi0uODY3LS40NTgtMS4xNDMtLjMwNS0uMjc1LS43NC0uNDEzLTEuMzEtLjQxMy0uNTI4IDAtLjkzOS4xMTMtMS4yMzIuMzQtLjI5LjIyNS0uNDM4LjU0MS0uNDM4Ljk0NyAwIC4zNC4xNTguNjI2LjQ3NC44NTQuMzE1LjIyOC44MzYuNDUxIDEuNTYyLjY2Ni43MjUuMjE2IDEuMzA3LjQ2MSAxLjc0Ny43MzcuNDQuMjc0Ljc2Mi41OS45NjYuOTQ2LjIwNi4zNTcuMzA4Ljc3NC4zMDggMS4yNTIgMCAuNzc3LS4yOTcgMS4zOTUtLjg5MiAxLjg1My0uNTk2LjQ2LTEuNDA0LjY4OC0yLjQyMy42ODhhNC41NTUgNC41NTUgMCAwMS0xLjg2LS4zNzRjLS41NjYtLjI1LTEuMDA1LS41OTQtMS4zMTktMS4wMzQtLjMxNC0uNDQtLjQ3LS45NTItLjQ3LTEuNTM2aDEuNjE5YzAgLjUzLjE3NS45MzguNTI1IDEuMjI5LjM1LjI5Ljg1Mi40MzUgMS41MDUuNDM1LjU2MyAwIC45ODYtLjExNSAxLjI3LS4zNDIuMjgzLS4yMjguNDI2LS41My40MjYtLjkwNk0yODcuMyAyMy4yMjJjLTEuOTg5IDAtMy44LS41My01LjM5Ny0xLjQ2NC42NjcuMDA4IDEuNTItLjEwNyAyLjE1NS0uMjM5Ljc0Ni0uMTYgMS40NC0uNDIzIDIuMTMxLS43MDYuOTMtLjM4MiAxLjg0Mi0uODc2IDIuNTUzLTEuNzEuNTQ4LS42MjQgMS4xODctMS4yMjQgMS44NjYtMS42NzEuNzA1LS40ODggMS40NS0uODk4IDIuMjIyLTEuMjQ1LjI3Mi0uMTE2LjU2NC0uMjIuODc3LS4yMTVhNC4wMSA0LjAxIDAgMDAxLjU1Ni0uMzgyYy40MDQtLjEzMS44LS4yNDYgMS4yMTgtLjMyNC4wNTItLjAzMi4xMzUtLjAyNi4xNTItLjEuMDA3LS4xNC0uMTUyLS4wNzYtLjIyOC0uMTE1LS41MzMtLjExLTEuMDM0LS4zMTEtMS41MzMtLjUwOWEyLjA5IDIuMDkgMCAwMC0xLjAyMy0uMDJjLS41MDMuMTEzLS45MjguNDE2LTEuMzQ2LjcyMi0uNjYuNTI0LTEuMzY4Ljk4OC0yLjE0MyAxLjI4Ny0uNTUuMjQtMS4xNDIuMzc1LTEuNzUuNDY4LS4xNTYuMDEzLS4zMzYuMDU3LS40ODcgMCAuNDktLjMgMS4wMjUtLjYwOCAxLjM5My0xLjEwMi4zMjQtLjM3My41NjgtLjgwNS45My0xLjE0MmExNS4xNiAxNS4xNiAwIDAxMS42NjYtMS4yMTVsMS4zNy0uNzc1Yy4yNzMtLjE1My41NzMtLjI3Mi44NzgtLjM0NS4yMDItLjA1NC40MDktLjA4Mi42MTgtLjA4Mi41MzUtLjAwNSAxLjExMS0uMzk3IDEuNjg0LS41Ny4yMzctLjA3Mi41MDQtLjA5My43NDEtLjE5LjA0LS4wMzIuMDg1LS4wOC4wNTYtLjEzNWwtLjA1Ni0uMDM1Yy0uNjQ5LS4wMzgtMS4yMTctLjI4Ny0xLjgyLS40NTdhMi4zMjIgMi4zMjIgMCAwMC0xLjUwMi4yYy0uNDcyLjI5OC0uODguNjkzLTEuMzQgMS4wMDUtLjEzLjA5LS4yNTkuMTczLS4zOTIuMjY0LS41NC4zNTQtMS4wOTguNjg0LTEuNzE2Ljg1NC0uNTY5LjE4OS0xLjE4LjI0NS0xLjgwMy4yMzZhLjU5NS41OTUgMCAwMS0uNTMtLjMwMyAyLjE5OCAyLjE5OCAwIDAxLS4yMTktLjc4N2MtLjAyNC0uMTctLjAzMi0uMzQyLS4wNDUtLjUxNS0uMDE1LS40OTUtLjAzNS0xLjA1Ny4wNDgtMS41NS4wNC0uNDYuMjI3LS45LjE0Ny0xLjM3Ny0uMTEzLS40MTQtLjY2NS0uODktMS45MjMtMS45MzYtMS4yMzQtMS4xMjQtMi41OS0yLjU2LTMuMjUzLTMuNzY1LS4wNjUtLjExNi0uMTQzLS4yOTUtLjE3OC0uMy0uMTA2LS4wMjctLjE2NS4wNzgtLjIyMS4xNDUtLjUxLjcxNS0uNzU2IDEuNjAxLS41NzYgMi41Mi4xNzQuOTIzLjYwOCAxLjcxNiAxLjI1IDIuNDUuMzMyLjM4Ni43NDMuOTQ5LjkyNiAxLjMzNy4xNjkuMzg0LjI2OC44MDUuMjEgMS4yNDFsLS45OS0uNzJzLS40Mi0uMjg5LS45NzMtLjcwOGMtLjU1My0uNDItMS4xMDMtLjcxNS0yLjAyOS0xLjc1OC0uMDI3LS4wNDQtLjA3Mi0uMDUtLjEwNi0uMDI1LS4wODYuMDUtLjA5Ny4xNTItLjEyMS4yOTEtLjE1OCAxLjA3LS4yMTQgMi4zMDguMzg0IDMuMjA0LjM1NS41MjMuNzkgMS4wMDggMS4yNTMgMS40NjYuMy4yOTEuNjE3LjU3My45MzguODQ4LjMwMi4yOC42NC41NjguNjYxLjk4NS4wNjcuNDYxLS4xMjcuODQxLS4yOSAxLjIyNi0uMTY4LjMxMy0uMzQxLjY0NC0uNjI2Ljg5LS40LjI0NS0uOTYuMDkzLTEuNDI2LjEwNC0uMzI1LjAxOS0uNTQuMzUtLjY4Ny41OTYtLjE2OC4zMTctLjM4LjYzMS0uMzA1IDEuMDQ0LjA5LjQ4LjI1My44NTUuMzggMS4wNTguMDY1LjA4OC4xNi4yMDguMjg1LjE4LjIxMy0uMDM0LjQxNC0uMTI4LjU3MS0uMjcuOTA0LS44MTggMS4zMTUtMS4wODUgMi4zMjEtMS4zMzEtLjU4Mi4yODMtMS4wNjUuOTQ3LTEuMjEzIDEuMTEtLjgwNi45MTktMS41MzIgMS4zLTIuNjcgMS4wOTItLjI5LS4wNi0uNDA0LS4xNDEtLjQwNC0uMTQxLTEuMDY3LTEuMTMyLTIuOTI5LTMuNzEyLTIuOTI5LTcuMzkxIDAtNS45NjggNC44NDItMTAuODA3IDEwLjgxLTEwLjgwNyA1Ljk2MyAwIDEwLjggNC44MzkgMTAuOCAxMC44MDcgMCA1Ljc3OS00LjkyNyAxMC44MDItMTAuOCAxMC44MDJNMjg3LjMxMiAwYy02LjgyOCAwLTEyLjM4NCA1LjU1Ni0xMi4zODQgMTIuMzg1czUuNTU2IDEyLjM4NCAxMi4zODQgMTIuMzg0YzYuODMgMCAxMi4zODYtNS41NTUgMTIuMzg2LTEyLjM4NEMyOTkuNjk5IDUuNTU2IDI5NC4xNDMgMCAyODcuMzEzIDAiPjwvcGF0aD48L2c+PC9zdmc+" alt="" aria-hidden="true">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>Beneficio exclusivo para colaboradores Hellmann</span>
+      <h1>El mejor precio para ir al cine, <em>siempre.</em></h1>
+      <p class="lead">Gracias a Hellmann, obtienes folios y códigos de cine con <b>más de 50% de descuento</b> para canjear directamente en taquilla de Cinépolis y Cinemex. Con el soporte de TaquillApp para Empresas.</p>
+      <div class="ctas">
+        <a class="btn btn-light" href="#catalogo">Ver catálogo
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost" href="#como">¿Cómo funciona?</a>
+      </div>
+      <div class="chains">Válido en <span class="chip">Cinépolis</span><span class="chip">Cinemex</span></div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="big-off">
+        <div>
+          <div class="k1">Más de</div>
+          <div class="k2">50<sup>%</sup></div>
+          <div class="k3">de descuento</div>
+        </div>
+      </div>
+      <div class="ticket">
+        <div class="main">
+          <div class="lbl">Folio · Beneficio Hellmann</div>
+          <div class="folio">HWL-7Q4M-2XD9</div>
+          <div class="row"><span>Cadena</span><b>Cinépolis</b></div>
+          <div class="row"><span>Formato</span><b>Boleto 2D</b></div>
+          <div class="row"><span>Tu precio</span><b style="color:var(--brand)">$45 MXN</b></div>
+        </div>
+        <div class="stub"><div class="qr" data-seed="hellmann"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="band">
+  <div class="wrap">
+    <div class="it"><b>+50%</b><span>de ahorro vs. precio de taquilla</span></div>
+    <div class="it"><b>2 cadenas</b><span>Cinépolis y Cinemex en todo México</span></div>
+    <div class="it"><b>Al instante</b><span>Recibe tus folios por correo</span></div>
+    <div class="it"><b>Soporte</b><span>TaquillApp para Empresas te acompaña</span></div>
+  </div>
+</div>
+
+<!-- COMO FUNCIONA -->
+<section id="como">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Cómo funciona</div>
+      <h2>De tu escritorio a la sala, en 4 pasos</h2>
+      <p>TaquillApp te entrega folios o códigos de cine. Tú los canjeas directamente en la taquilla de Cinépolis o Cinemex, como cualquier boleto.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="n">1</div>
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8M8 13h5"/></svg>
+        <h3>Elige tu beneficio</h3><p>Explora el catálogo Hellmann: boletos 2D, 3D, salas premium y combos de dulcería.</p></div>
+      <div class="step"><div class="n">2</div>
+        <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+        <h3>Compra con precio Hellmann</h3><p>Paga con tarjeta o con descuento vía nómina, según lo defina tu empresa.</p></div>
+      <div class="step"><div class="n">3</div>
+        <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
+        <h3>Recibe tus folios</h3><p>Te llegan al instante a tu correo corporativo, listos para usar.</p></div>
+      <div class="step"><div class="n">4</div>
+        <svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 0 2-2V5h14v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2H5v-2a2 2 0 0 0-2-2z"/></svg>
+        <h3>Canjea en el cine</h3><p>Presenta tu folio en taquilla de Cinépolis o Cinemex y elige película, horario y asiento.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CATALOGO -->
+<section id="catalogo">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Catálogo Hellmann</div>
+      <h2>Más de 50% de descuento en cada folio</h2>
+      <p>Selecciona la cadena, agrega los folios que quieras y simula tu compra. Todos los precios son por folio, en pesos mexicanos.</p>
+    </div>
+    <div class="cat-bar">
+      <div class="seg" role="tablist" id="seg">
+        <button class="on" data-f="all">Todos</button>
+        <button data-f="Cinépolis">Cinépolis</button>
+        <button data-f="Cinemex">Cinemex</button>
+      </div>
+      <div class="seg" id="seg2">
+        <button class="on" data-t="all">Todo</button>
+        <button data-t="boleto">Boletos</button>
+        <button data-t="dulceria">Dulcería</button>
+      </div>
+      <span class="note">Precios ilustrativos para demostración</span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<!-- AHORRO -->
+<section id="ahorro">
+  <div class="wrap">
+    <div class="calc">
+      <div>
+        <div class="kicker">Calcula tu ahorro</div>
+        <h2>¿Cuánto ahorras al año con tu beneficio Hellmann?</h2>
+        <p>Mueve los controles según tus visitas al cine y quién te acompaña.</p>
+        <label for="r1">Visitas al cine por mes <span id="v1">2</span></label>
+        <input type="range" id="r1" min="1" max="8" value="2">
+        <label for="r2">Personas por visita <span id="v2">3</span></label>
+        <input type="range" id="r2" min="1" max="6" value="3">
+      </div>
+      <div class="res">
+        <div style="font-size:14px;font-weight:700;opacity:.8;margin-bottom:10px">Ahorro estimado al año</div>
+        <div class="v" id="saveYear">$0</div>
+        <small id="saveDetail"></small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFICIOS -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Hellmann + TaquillApp para Empresas</div>
+      <h2>Un beneficio simple, real y que sí se usa</h2>
+    </div>
+    <div class="ben">
+      <div class="b"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <h3>Ahorro inmediato</h3><p>Más de la mitad de descuento frente al precio de taquilla en cada folio, para ti y tu familia.</p></div>
+      <div class="b"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>Folios oficiales</h3><p>Códigos válidos que se canjean directamente en taquilla de Cinépolis y Cinemex en todo el país.</p></div>
+      <div class="b"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <h3>Soporte dedicado</h3><p>El equipo de TaquillApp para Empresas resuelve dudas de compra y canje para colaboradores Hellmann.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="background:var(--brand-50);border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Preguntas frecuentes</div>
+      <h2>Todo lo que necesitas saber</h2>
+    </div>
+    <div class="faq">
+      <details open><summary>¿Qué recibo al comprar?</summary><p>Recibes un folio o código de cine por cada unidad comprada. TaquillApp no vende funciones específicas: tú eliges película, horario y asiento al canjear tu folio en el cine.</p></details>
+      <details><summary>¿Dónde canjeo mis folios?</summary><p>Directamente en la taquilla de Cinépolis o Cinemex, según la cadena del folio que adquiriste. Presenta el código impreso o en tu celular.</p></details>
+      <details><summary>¿Quién puede usar este beneficio?</summary><p>Todos los colaboradores de Hellmann. Los folios pueden usarse para ti, tu familia o amigos.</p></details>
+      <details><summary>¿Los folios tienen vigencia?</summary><p>Sí. Cada folio indica su fecha de vigencia y condiciones de uso por formato (2D, 3D, salas premium o dulcería). Consúltalas antes de canjear.</p></details>
+      <details><summary>¿Qué hago si tengo un problema al canjear?</summary><p>Contacta al soporte de TaquillApp para Empresas con tu número de folio; te ayudamos a resolverlo lo antes posible.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9Ijc2IiB2aWV3Qm94PSIwIDAgMzAwIDc2IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxnIGZpbGw9IiMwMDRDOTkiIGZpbGwtcnVsZT0iZXZlbm9kZCI+PHBhdGggZD0iTTEyLjc2NyA1OS4wM0wwIDU5LjAzMi4wMDIgOS41NjhIMTIuNzZsLjA2NiAxNC4zNSAxMS4xNDMuMDAxYzIuMjA2IDAgNC40ODMgMS4yMzkgNS4xMDMgMy45OS42MjcgMi43ODIgNy4xNyAzMS4xMDkgNy4xNyAzMS4xMDlsLTEzLjEwNi4wMDQtNS43LTI0LjY5OWMtLjUxMi0yLjI1LS44NzYtMi40MjYtMS45MTktMi40MjNsLTIuNzQ5LS4wMDNWNTkuMDN6TTcxLjIwNCAyNy45MWEzLjk5IDMuOTkgMCAwMC0zLjk4OS0zLjk5bC0yNC43MjMuMDA2YTMuOTkgMy45OSAwIDAwLTMuOTg5IDMuOTl2MjcuMTI2YTMuOTg4IDMuOTg4IDAgMDAzLjk4OSAzLjk5bDI0LjczLS4wMTNhMy45ODggMy45ODggMCAwMDMuOTg4LTMuOTg4bC0uMDAyLTMuOTg3LTE4Ljc1LjAwNWExLjE5NSAxLjE5NSAwIDAxLTEuMTk2LTEuMTk2di00LjM4MmwxOS45NDYtLjAxMi0uMDA0LTE3LjU1em0tMTkuOTM2IDkuNTk2VjMzLjFjMC0uNjYuNTM2LTEuMTk3IDEuMTk2LTEuMTk3aDQuNzljLjY2IDAgMS4xOTYuNTM2IDEuMTk2IDEuMTk3djQuNDA3aC03LjE4MnpNODkuMzQzIDU5LjAxOGwtMTIuNzY3LjAwMi4wMDItNDkuNDUxIDEyLjc1OS0uMDAxek0xMDcuNDkyIDU5LjAxOGwtMTIuNzY3LjAwMi4wMDItNDkuNDUxIDEyLjc1OC0uMDAxek0xNDUuNTgyIDU5LjAyNWwtMTIuNzIuMDA0LS4wMzYtMjcuMTItNy4xODEuMDAxLS4wMDcgMjcuMTIyLTEyLjc1Ni4wMDQuMDAyLTM1LjEwNiA0My45LS4wMDFjMi4yMDUgMCA0LjQ4MyAxLjI0IDUuMTAyIDMuOTkuNjI3IDIuNzggNy4xNzIgMzEuMTA2IDcuMTcyIDMxLjEwNmwtMTMuMTA4LjAwNi01LjctMjQuNjk3Yy0uNTExLTIuMjUxLS44NzUtMi40MjYtMS45Mi0yLjQyNGwtMi43NDctLjAwMi0uMDAxIDI3LjExN3pNMTkxLjI2IDQ1LjQ1aC01Ljk4NWMtLjY2IDAtMS4xOTUuNTM3LTEuMTk1IDEuMTk3djMuMjAxYzAgLjY2Mi41MzUgMS4xOTYgMS4xOTUgMS4xOTZoNS45ODV2LTUuNTkzem0tMTkuOTQ3LTE3LjU0YTMuOTkgMy45OSAwIDAxMy45OS0zLjk5bDI0LjcyOS0uMDExYTMuOTkgMy45OSAwIDAxMy45OSAzLjk5bC0uMDAzIDMxLjEyaC0yOC43MWEzLjk4NyAzLjk4NyAwIDAxLTMuOTg5LTMuOTg4bC0uMDA3LTEzLjU2N2EzLjk5IDMuOTkgMCAwMTMuOTktMy45ODhsMTUuOTU4LS4wMDV2LTQuMzg0YzAtLjY2Mi0uNTM2LTEuMTk3LTEuMTk2LTEuMTk3bC0xOC43NDkuMDA2LS4wMDMtMy45ODZ6TTIyMi4xNyA1OS4wMThsLTEyLjc2OC4wMDIuMDAyLTM1LjEgMjMuOTY3LS4wMDFjMi4yMDcgMCA0LjQ4MiAxLjIzOSA1LjEwMiAzLjk5LjYyNyAyLjc4MiA3LjE3IDMxLjEwOSA3LjE3IDMxLjEwOWwtMTMuMTA3LjAwNC01LjctMjQuNjk5Yy0uNTEtMi4yNS0uODc1LTIuNDI2LTEuOTE4LTIuNDIzbC0yLjc0OS0uMDAzdjI3LjEyek0yNjAuNjI5IDU5LjAxOGwtMTIuNzY2LjAwMi4wMDItMzUuMSAyMy45NjYtLjAwMWMyLjIwNSAwIDQuNDg0IDEuMjM5IDUuMTAyIDMuOTkuNjI2IDIuNzgyIDcuMTcgMzEuMTA5IDcuMTcgMzEuMTA5bC0xMy4xMDcuMDA0LTUuNy0yNC42OTljLS41MS0yLjI1LS44NzUtMi40MjYtMS45MTctMi40MjNsLTIuNzQ5LS4wMDMtLjAwMSAyNy4xMnoiIGZpbGw9IiNFMjIxMTgiPjwvcGF0aD48cGF0aCBmaWxsPSIjMDA0Qjk5IiBkPSJNNy45NSA3My4zMTVsMS40MzQtNy4wMTZoMS42MDdsLTIuMTUgOS4zMkg3LjI5bC0xLjc3My02LjgwNC0xLjgxMiA2LjgwNUgyLjE1MUwwIDY2LjNoMS42MDdMMy4wNTMgNzMuM2wxLjc4LTcuMDAySDYuMTl6TTI1Ljg2IDcwLjcxNmMwLTEuMDMzLS4xOTUtMS44MjUtLjU4Ni0yLjM3NS0uMzktLjU1LS45NDQtLjgyNi0xLjY2LS44MjYtLjcgMC0xLjI0OC4yNzQtMS42NDMuODIzLS4zOTQuNTQ4LS41OTYgMS4zMjMtLjYwNCAyLjMyN3YuNTM3YzAgMS4wMjUuMTk5IDEuODE2LjU5OCAyLjM3NS4zOTkuNTYuOTUyLjgzOSAxLjY2LjgzOS43MTggMCAxLjI3LS4yNzMgMS42NTUtLjgyLjM4Ny0uNTQ2LjU4LTEuMzQ0LjU4LTIuMzk0di0uNDg2em0xLjYyLjQ4NmMwIC45MTQtLjE1OCAxLjcxNS0uNDc0IDIuNDA0LS4zMTYuNjktLjc2NyAxLjIxOC0xLjM1NCAxLjU4OC0uNTg3LjM2OC0xLjI2Mi41NTMtMi4wMjYuNTUzLS43NTUgMC0xLjQyOC0uMTg1LTIuMDItLjU1My0uNTktLjM3LTEuMDQ4LS44OTUtMS4zNy0xLjU3OC0uMzIyLS42ODMtLjQ4NS0xLjQ3LS40ODktMi4zNjN2LS41MjRjMC0uOTA5LjE2LTEuNzExLjQ4My0yLjQwOC4zMjItLjY5NS43NzYtMS4yMjcgMS4zNjMtMS41OTYuNTg3LS4zNyAxLjI2LS41NTQgMi4wMi0uNTU0czEuNDMzLjE4MyAyLjAyLjU0N2MuNTg2LjM2NSAxLjA0Ljg5IDEuMzYgMS41NzUuMzIuNjg1LjQ4MiAxLjQ4Mi40ODcgMi4zOXYuNTJ6TTM4LjU3OCA3MC43MjloMS42NjRjLjU0NyAwIC45NzQtLjEzOCAxLjI4LS40MTMuMzA4LS4yNzYuNDYxLS42NTIuNDYxLTEuMTMgMC0uNDk5LS4xNDItLjg4NS0uNDI1LTEuMTU4LS4yODQtLjI3NC0uNzA4LS40MTQtMS4yNy0uNDIzaC0xLjcxdjMuMTI0em0xLjgwNSAxLjMwNmgtMS44MDV2My41ODRoLTEuNjJWNjYuM2gzLjI3OGMxLjA3NSAwIDEuOTA1LjI0MiAyLjQ5LjcyNC41ODUuNDgzLjg3NyAxLjE4MS44NzcgMi4wOTUgMCAuNjIzLS4xNSAxLjE0Ni0uNDUxIDEuNTY3LS4zMDEuNDItLjcyLjc0NC0xLjI1OC45N2wyLjA5NCAzLjg4di4wODRoLTEuNzM2bC0xLjg3LTMuNTg0ek01NC42MjUgNzQuMzI2aDQuMjMxdjEuMjkzaC01Ljg1VjY2LjNoMS42MnpNNjkuNTg0IDY3LjYwNXY2LjcyMWgxLjA1NmMuODQ5IDAgMS41LS4yNjUgMS45NTUtLjc5Ny40NTQtLjUzLjY4Ni0xLjI5NC42OTQtMi4yODh2LS41MThjMC0xLjAxMS0uMjE5LTEuNzg0LS42NTgtMi4zMTgtLjQ0LS41MzQtMS4wNzgtLjgtMS45MTUtLjhoLTEuMTMyem0tMS42MiA4LjAxNFY2Ni4zaDIuNzUyYy44MjQgMCAxLjU1NC4xODMgMi4xOTMuNTVhMy43NjYgMy43NjYgMCAwMTEuNDgyIDEuNTYyYy4zNS42NzQuNTI1IDEuNDQ3LjUyNSAyLjMxOHYuNDY3YzAgLjg4My0uMTc2IDEuNjYtLjUyOCAyLjMzYTMuNzA5IDMuNzA5IDAgMDEtMS41MDUgMS41NWMtLjY1LjM2Mi0xLjM5Ni41NDMtMi4yMzcuNTQzaC0yLjY4M3pNOTEuNzA1IDczLjMxNWwxLjQzNC03LjAxNmgxLjYwN2wtMi4xNSA5LjMyaC0xLjU1bC0xLjc3My02LjgwNC0xLjgxMiA2LjgwNWgtMS41NTVsLTIuMTUyLTkuMzJoMS42MDdsMS40NDcgNy4wMDEgMS43OC03LjAwMmgxLjM1N3pNMTAzLjg5MiA3NS42MmgxLjYxM3YtOS4zMjFoLTEuNjEzek0xMTYuOTgxIDY3LjYwNXY2LjcyMWgxLjA1NmMuODUgMCAxLjUwMi0uMjY1IDEuOTU2LS43OTcuNDU1LS41My42ODYtMS4yOTQuNjk0LTIuMjg4di0uNTE4YzAtMS4wMTEtLjIyLTEuNzg0LS42NTktMi4zMTgtLjQ0LS41MzQtMS4wNzgtLjgtMS45MTQtLjhoLTEuMTMzem0tMS42MiA4LjAxNFY2Ni4zaDIuNzUzYy44MjQgMCAxLjU1NS4xODMgMi4xOTIuNTVhMy43NjIgMy43NjIgMCAwMTEuNDgzIDEuNTYyYy4zNS42NzQuNTI0IDEuNDQ3LjUyNCAyLjMxOHYuNDY3YzAgLjg4My0uMTc2IDEuNjYtLjUyOCAyLjMzYTMuNzExIDMuNzExIDAgMDEtMS41MDQgMS41NWMtLjY1MS4zNjItMS4zOTcuNTQzLTIuMjM3LjU0M2gtMi42ODJ6TTEzNy4yNCA3MS40NThoLTMuODI4djIuODY4aDQuNDc1djEuMjkzaC02LjA5NVY2Ni4zaDYuMDV2MS4zMDZoLTQuNDN2Mi41NzNoMy44Mjh6TTE1OS44MiA3NC4zMjZoNC4yMzJ2MS4yOTNIMTU4LjJWNjYuM2gxLjYyek0xNzguNTcgNzAuNzE2YzAtMS4wMzMtLjE5Ni0xLjgyNS0uNTg2LTIuMzc1LS4zOS0uNTUtLjk0NC0uODI2LTEuNjYxLS44MjYtLjcgMC0xLjI0OC4yNzQtMS42NDMuODIzLS4zOTMuNTQ4LS41OTYgMS4zMjMtLjYwNSAyLjMyN3YuNTM3YzAgMS4wMjUuMiAxLjgxNi42IDIuMzc1LjM5OC41Ni45NTIuODM5IDEuNjYuODM5LjcxNyAwIDEuMjY4LS4yNzMgMS42NTUtLjgyLjM4Ni0uNTQ2LjU4LTEuMzQ0LjU4LTIuMzk0di0uNDg2em0xLjYxOS40ODZjMCAuOTE0LS4xNTggMS43MTUtLjQ3NCAyLjQwNC0uMzE2LjY5LS43NjcgMS4yMTgtMS4zNTMgMS41ODgtLjU4Ny4zNjgtMS4yNjMuNTUzLTIuMDI3LjU1My0uNzU0IDAtMS40MjgtLjE4NS0yLjAyLS41NTMtLjU5LS4zNy0xLjA0Ny0uODk1LTEuMzY5LTEuNTc4LS4zMjItLjY4My0uNDg1LTEuNDctLjQ5LTIuMzYzdi0uNTI0YzAtLjkwOS4xNjItMS43MTEuNDgzLTIuNDA4LjMyMy0uNjk1Ljc3Ny0xLjIyNyAxLjM2NC0xLjU5Ni41ODctLjM3IDEuMjYtLjU1NCAyLjAyLS41NTQuNzU5IDAgMS40MzIuMTgzIDIuMDE5LjU0Ny41ODcuMzY1IDEuMDQuODkgMS4zNiAxLjU3NS4zMi42ODUuNDgzIDEuNDgyLjQ4NyAyLjM5di41MnpNMTk2LjgxMSA3NC40MWMtLjMzNy40MzktLjgwNC43NzItMS40MDEuOTk4LS41OTcuMjI3LTEuMjc2LjM0LTIuMDM1LjM0LS43ODIgMC0xLjQ3My0uMTc4LTIuMDc1LS41MzJhMy41MzUgMy41MzUgMCAwMS0xLjM5Mi0xLjUyYy0uMzI2LS42Ni0uNDk2LTEuNDI5LS41MS0yLjMwOHYtLjczYzAtMS40MDguMzM4LTIuNTA4IDEuMDEyLTMuMy42NzUtLjc5MiAxLjYxNi0xLjE4NyAyLjgyMy0xLjE4NyAxLjAzNyAwIDEuODYxLjI1NyAyLjQ3Mi43Ny42MS41MTYuOTc3IDEuMjU1IDEuMSAyLjIyaC0xLjU4N2MtLjE4LTEuMTIzLS44My0xLjY4NC0xLjk1Mi0xLjY4NC0uNzI2IDAtMS4yNzguMjYxLTEuNjU2Ljc4My0uMzc3LjUyMy0uNTcyIDEuMjktLjU4NSAyLjI5OXYuNzE2YzAgMS4wMDcuMjEyIDEuNzg4LjYzNyAyLjM0NS40MjUuNTU2IDEuMDE0LjgzNCAxLjc3LjgzNC44MjggMCAxLjQxNi0uMTg3IDEuNzY2LS41NjN2LTEuODI0aC0xLjkydi0xLjIzaDMuNTMzdjMuNTcyek0yMDYuNTU0IDc1LjYyaDEuNjEydi05LjMyMWgtMS42MTJ6TTIyMi44OTUgNzMuMjJjMC0uNDExLS4xNDQtLjcyNy0uNDMyLS45NDktLjI4OS0uMjIxLS44MDktLjQ0NS0xLjU2LS42NzItLjc1LS4yMjUtMS4zNDgtLjQ3Ny0xLjc5Mi0uNzU1LS44NS0uNTM0LTEuMjczLTEuMjMtMS4yNzMtMi4wODYgMC0uNzUyLjMwNi0xLjM3LjkxOC0xLjg1Ny42MTItLjQ4NyAxLjQwOC0uNzMgMi4zODQtLjczLjY1IDAgMS4yMjcuMTIgMS43MzYuMzU4LjUwNy4yNC45MDYuNTggMS4xOTYgMS4wMjEuMjkxLjQ0Mi40MzYuOTMyLjQzNiAxLjQ3aC0xLjYxM2MwLS40ODctLjE1Mi0uODY3LS40NTgtMS4xNDMtLjMwNi0uMjc1LS43NDEtLjQxMy0xLjMxLS40MTMtLjUyOSAwLS45MzkuMTEzLTEuMjMyLjM0LS4yOTIuMjI1LS40MzguNTQxLS40MzguOTQ3IDAgLjM0LjE1OC42MjYuNDczLjg1NC4zMTYuMjI4LjgzNy40NTEgMS41NjMuNjY2LjcyNS4yMTYgMS4zMDcuNDYxIDEuNzQ3LjczNy40NC4yNzQuNzYyLjU5Ljk2Ni45NDYuMjA2LjM1Ny4zMDguNzc0LjMwOCAxLjI1MiAwIC43NzctLjI5NyAxLjM5NS0uODkyIDEuODUzLS41OTYuNDYtMS40MDQuNjg4LTIuNDI0LjY4OGE0LjU1MiA0LjU1MiAwIDAxLTEuODYtLjM3NGMtLjU2NS0uMjUtMS4wMDQtLjU5NC0xLjMxOC0xLjAzNC0uMzE0LS40NC0uNDctLjk1Mi0uNDctMS41MzZoMS42MTljMCAuNTMuMTc1LjkzOC41MjUgMS4yMjkuMzUuMjkuODUuNDM1IDEuNTA0LjQzNS41NjMgMCAuOTg3LS4xMTUgMS4yNy0uMzQyLjI4NC0uMjI4LjQyNy0uNTMuNDI3LS45MDZNMjQwLjUzNSA2Ny42MDVoLTIuOTA2djguMDE0aC0xLjYwN3YtOC4wMTRoLTIuODhWNjYuM2g3LjM5M3pNMjQ5LjcyIDc1LjYyaDEuNjEzdi05LjMyMWgtMS42MTN6TTI2OC4zMDIgNzIuNTg2Yy0uMDk1Ljk5My0uNDYyIDEuNzctMS4xMDIgMi4zMjYtLjY0LjU1Ny0xLjQ5MS44MzUtMi41NTQuODM1LS43NDIgMC0xLjM5Ny0uMTc2LTEuOTYyLS41MjgtLjU2NS0uMzUyLTEuMDAyLS44NTItMS4zMDktMS41LS4zMDctLjY1LS40NjYtMS40MDItLjQ4LTIuMjZ2LS44NzFjMC0uODc5LjE1NS0xLjY1My40NjctMi4zMjQuMzEyLS42Ny43NTktMS4xODYgMS4zNDEtMS41NDguNTgzLS4zNjQgMS4yNTctLjU0NSAyLjAyLS41NDUgMS4wMyAwIDEuODU3LjI3OCAyLjQ4NC44MzUuNjI3LjU1OC45OTIgMS4zNDYgMS4wOTUgMi4zNjZoLTEuNjEzYy0uMDc4LS42Ny0uMjczLTEuMTUzLS41ODYtMS40NS0uMzE0LS4yOTYtLjc3NC0uNDQ0LTEuMzgtLjQ0NC0uNzA0IDAtMS4yNDUuMjU2LTEuNjIyLjc3MS0uMzc4LjUxNS0uNTcxIDEuMjctLjU4IDIuMjY1di44MjdjMCAxLjAwOC4xOCAxLjc3Ni41NCAyLjMwNi4zNjEuNTMuODkuNzk0IDEuNTg1Ljc5NC42MzYgMCAxLjExNC0uMTQyIDEuNDM1LS40MjguMzE5LS4yODYuNTIyLS43NjIuNjA4LTEuNDI3aDEuNjEzek0yODIuNDg1IDczLjIyYzAtLjQxMS0uMTQ0LS43MjctLjQzMi0uOTQ5LS4yODgtLjIyMS0uODA4LS40NDUtMS41Ni0uNjcyLS43NS0uMjI1LTEuMzQ4LS40NzctMS43OTItLjc1NS0uODQ5LS41MzQtMS4yNzMtMS4yMy0xLjI3My0yLjA4NiAwLS43NTIuMzA2LTEuMzcuOTE4LTEuODU3LjYxMi0uNDg3IDEuNDA4LS43MyAyLjM4NS0uNzMuNjQ4IDAgMS4yMjcuMTIgMS43MzUuMzU4LjUwNy4yNC45MDcuNTggMS4xOTYgMS4wMjEuMjkxLjQ0Mi40MzYuOTMyLjQzNiAxLjQ3aC0xLjYxM2MwLS40ODctLjE1Mi0uODY3LS40NTgtMS4xNDMtLjMwNS0uMjc1LS43NC0uNDEzLTEuMzEtLjQxMy0uNTI4IDAtLjkzOS4xMTMtMS4yMzIuMzQtLjI5LjIyNS0uNDM4LjU0MS0uNDM4Ljk0NyAwIC4zNC4xNTguNjI2LjQ3NC44NTQuMzE1LjIyOC44MzYuNDUxIDEuNTYyLjY2Ni43MjUuMjE2IDEuMzA3LjQ2MSAxLjc0Ny43MzcuNDQuMjc0Ljc2Mi41OS45NjYuOTQ2LjIwNi4zNTcuMzA4Ljc3NC4zMDggMS4yNTIgMCAuNzc3LS4yOTcgMS4zOTUtLjg5MiAxLjg1My0uNTk2LjQ2LTEuNDA0LjY4OC0yLjQyMy42ODhhNC41NTUgNC41NTUgMCAwMS0xLjg2LS4zNzRjLS41NjYtLjI1LTEuMDA1LS41OTQtMS4zMTktMS4wMzQtLjMxNC0uNDQtLjQ3LS45NTItLjQ3LTEuNTM2aDEuNjE5YzAgLjUzLjE3NS45MzguNTI1IDEuMjI5LjM1LjI5Ljg1Mi40MzUgMS41MDUuNDM1LjU2MyAwIC45ODYtLjExNSAxLjI3LS4zNDIuMjgzLS4yMjguNDI2LS41My40MjYtLjkwNk0yODcuMyAyMy4yMjJjLTEuOTg5IDAtMy44LS41My01LjM5Ny0xLjQ2NC42NjcuMDA4IDEuNTItLjEwNyAyLjE1NS0uMjM5Ljc0Ni0uMTYgMS40NC0uNDIzIDIuMTMxLS43MDYuOTMtLjM4MiAxLjg0Mi0uODc2IDIuNTUzLTEuNzEuNTQ4LS42MjQgMS4xODctMS4yMjQgMS44NjYtMS42NzEuNzA1LS40ODggMS40NS0uODk4IDIuMjIyLTEuMjQ1LjI3Mi0uMTE2LjU2NC0uMjIuODc3LS4yMTVhNC4wMSA0LjAxIDAgMDAxLjU1Ni0uMzgyYy40MDQtLjEzMS44LS4yNDYgMS4yMTgtLjMyNC4wNTItLjAzMi4xMzUtLjAyNi4xNTItLjEuMDA3LS4xNC0uMTUyLS4wNzYtLjIyOC0uMTE1LS41MzMtLjExLTEuMDM0LS4zMTEtMS41MzMtLjUwOWEyLjA5IDIuMDkgMCAwMC0xLjAyMy0uMDJjLS41MDMuMTEzLS45MjguNDE2LTEuMzQ2LjcyMi0uNjYuNTI0LTEuMzY4Ljk4OC0yLjE0MyAxLjI4Ny0uNTUuMjQtMS4xNDIuMzc1LTEuNzUuNDY4LS4xNTYuMDEzLS4zMzYuMDU3LS40ODcgMCAuNDktLjMgMS4wMjUtLjYwOCAxLjM5My0xLjEwMi4zMjQtLjM3My41NjgtLjgwNS45My0xLjE0MmExNS4xNiAxNS4xNiAwIDAxMS42NjYtMS4yMTVsMS4zNy0uNzc1Yy4yNzMtLjE1My41NzMtLjI3Mi44NzgtLjM0NS4yMDItLjA1NC40MDktLjA4Mi42MTgtLjA4Mi41MzUtLjAwNSAxLjExMS0uMzk3IDEuNjg0LS41Ny4yMzctLjA3Mi41MDQtLjA5My43NDEtLjE5LjA0LS4wMzIuMDg1LS4wOC4wNTYtLjEzNWwtLjA1Ni0uMDM1Yy0uNjQ5LS4wMzgtMS4yMTctLjI4Ny0xLjgyLS40NTdhMi4zMjIgMi4zMjIgMCAwMC0xLjUwMi4yYy0uNDcyLjI5OC0uODguNjkzLTEuMzQgMS4wMDUtLjEzLjA5LS4yNTkuMTczLS4zOTIuMjY0LS41NC4zNTQtMS4wOTguNjg0LTEuNzE2Ljg1NC0uNTY5LjE4OS0xLjE4LjI0NS0xLjgwMy4yMzZhLjU5NS41OTUgMCAwMS0uNTMtLjMwMyAyLjE5OCAyLjE5OCAwIDAxLS4yMTktLjc4N2MtLjAyNC0uMTctLjAzMi0uMzQyLS4wNDUtLjUxNS0uMDE1LS40OTUtLjAzNS0xLjA1Ny4wNDgtMS41NS4wNC0uNDYuMjI3LS45LjE0Ny0xLjM3Ny0uMTEzLS40MTQtLjY2NS0uODktMS45MjMtMS45MzYtMS4yMzQtMS4xMjQtMi41OS0yLjU2LTMuMjUzLTMuNzY1LS4wNjUtLjExNi0uMTQzLS4yOTUtLjE3OC0uMy0uMTA2LS4wMjctLjE2NS4wNzgtLjIyMS4xNDUtLjUxLjcxNS0uNzU2IDEuNjAxLS41NzYgMi41Mi4xNzQuOTIzLjYwOCAxLjcxNiAxLjI1IDIuNDUuMzMyLjM4Ni43NDMuOTQ5LjkyNiAxLjMzNy4xNjkuMzg0LjI2OC44MDUuMjEgMS4yNDFsLS45OS0uNzJzLS40Mi0uMjg5LS45NzMtLjcwOGMtLjU1My0uNDItMS4xMDMtLjcxNS0yLjAyOS0xLjc1OC0uMDI3LS4wNDQtLjA3Mi0uMDUtLjEwNi0uMDI1LS4wODYuMDUtLjA5Ny4xNTItLjEyMS4yOTEtLjE1OCAxLjA3LS4yMTQgMi4zMDguMzg0IDMuMjA0LjM1NS41MjMuNzkgMS4wMDggMS4yNTMgMS40NjYuMy4yOTEuNjE3LjU3My45MzguODQ4LjMwMi4yOC42NC41NjguNjYxLjk4NS4wNjcuNDYxLS4xMjcuODQxLS4yOSAxLjIyNi0uMTY4LjMxMy0uMzQxLjY0NC0uNjI2Ljg5LS40LjI0NS0uOTYuMDkzLTEuNDI2LjEwNC0uMzI1LjAxOS0uNTQuMzUtLjY4Ny41OTYtLjE2OC4zMTctLjM4LjYzMS0uMzA1IDEuMDQ0LjA5LjQ4LjI1My44NTUuMzggMS4wNTguMDY1LjA4OC4xNi4yMDguMjg1LjE4LjIxMy0uMDM0LjQxNC0uMTI4LjU3MS0uMjcuOTA0LS44MTggMS4zMTUtMS4wODUgMi4zMjEtMS4zMzEtLjU4Mi4yODMtMS4wNjUuOTQ3LTEuMjEzIDEuMTEtLjgwNi45MTktMS41MzIgMS4zLTIuNjcgMS4wOTItLjI5LS4wNi0uNDA0LS4xNDEtLjQwNC0uMTQxLTEuMDY3LTEuMTMyLTIuOTI5LTMuNzEyLTIuOTI5LTcuMzkxIDAtNS45NjggNC44NDItMTAuODA3IDEwLjgxLTEwLjgwNyA1Ljk2MyAwIDEwLjggNC44MzkgMTAuOCAxMC44MDcgMCA1Ljc3OS00LjkyNyAxMC44MDItMTAuOCAxMC44MDJNMjg3LjMxMiAwYy02LjgyOCAwLTEyLjM4NCA1LjU1Ni0xMi4zODQgMTIuMzg1czUuNTU2IDEyLjM4NCAxMi4zODQgMTIuMzg0YzYuODMgMCAxMi4zODYtNS41NTUgMTIuMzg2LTEyLjM4NEMyOTkuNjk5IDUuNTU2IDI5NC4xNDMgMCAyODcuMzEzIDAiPjwvcGF0aD48L2c+PC9zdmc+" alt="Hellmann">
+    <div><b style="color:#fff">TaquillApp para Empresas</b><br>El mejor precio para ir al cine, siempre.</div>
+    <div class="disc">Demo ilustrativa preparada para Hellmann. Los precios, folios y procesos de pago mostrados son simulados y no generan cargos ni códigos reales. Cinépolis y Cinemex son marcas de sus respectivos titulares; los folios se canjean directamente en sus taquillas.</div>
+  </div>
+</footer>
+
+<!-- DRAWER -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Compra de folios">
+  <div class="dr-head"><h3 id="drTitle">Mis folios</h3><button class="x" id="drClose" aria-label="Cerrar">×</button></div>
+  <div class="stepper" id="stepper"><div>Carrito</div><div>Tus datos</div><div>Pago</div><div>Folios</div></div>
+  <div class="dr-body" id="drBody"></div>
+  <div class="dr-foot" id="drFoot"></div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ CATÁLOGO (edita aquí precios y productos) ============ */
+const CATALOG = [
+  {id:"cp-2d",   chain:"Cinépolis", tipo:"boleto",   fmt:"2D",       name:"Boleto 2D Tradicional",  desc:"Sala tradicional, cualquier película en formato 2D.", was:95,  now:45},
+  {id:"cp-3d",   chain:"Cinépolis", tipo:"boleto",   fmt:"3D",       name:"Boleto 3D",              desc:"Función en formato 3D en sala tradicional.",       was:115, now:55},
+  {id:"cp-mxe",  chain:"Cinépolis", tipo:"boleto",   fmt:"Macro XE", name:"Boleto Macro XE",        desc:"Pantalla gigante y sonido envolvente.",             was:135, now:65},
+  {id:"cp-imax", chain:"Cinépolis", tipo:"boleto",   fmt:"IMAX",     name:"Boleto IMAX",            desc:"La experiencia IMAX en salas participantes.",       was:160, now:79},
+  {id:"cp-4dx",  chain:"Cinépolis", tipo:"boleto",   fmt:"4DX",      name:"Boleto 4DX",             desc:"Movimiento, viento y efectos sincronizados.",       was:185, now:89},
+  {id:"cp-vip",  chain:"Cinépolis", tipo:"boleto",   fmt:"VIP",      name:"Boleto Sala VIP",        desc:"Butacas reclinables y servicio a tu asiento.",      was:230, now:109},
+  {id:"cp-combo",chain:"Cinépolis", tipo:"dulceria", fmt:"Combo",    name:"Combo Palomitas + Refresco", desc:"Palomitas grandes y refresco grande.",          was:189, now:89},
+  {id:"cx-2d",   chain:"Cinemex",   tipo:"boleto",   fmt:"2D",       name:"Boleto 2D Tradicional",  desc:"Sala tradicional, cualquier película en formato 2D.", was:90,  now:42},
+  {id:"cx-3d",   chain:"Cinemex",   tipo:"boleto",   fmt:"3D",       name:"Boleto 3D",              desc:"Función en formato 3D en sala tradicional.",       was:110, now:52},
+  {id:"cx-xt",   chain:"Cinemex",   tipo:"boleto",   fmt:"Extremo",  name:"Boleto CinemeXtremo",    desc:"Pantalla de gran formato y sonido potente.",        was:140, now:67},
+  {id:"cx-x4d",  chain:"Cinemex",   tipo:"boleto",   fmt:"X4D",      name:"Boleto X4D",             desc:"Butacas con movimiento y efectos especiales.",      was:175, now:85},
+  {id:"cx-plat", chain:"Cinemex",   tipo:"boleto",   fmt:"Platino",  name:"Boleto Platino",         desc:"Sala premium con butacas reclinables.",             was:220, now:105},
+  {id:"cx-combo",chain:"Cinemex",   tipo:"dulceria", fmt:"Combo",    name:"Combo Palomitas + Refresco", desc:"Palomitas grandes y refresco grande.",          was:180, now:85},
+];
+/* =================================================================== */
+
+const GRADS = {
+  "Cinépolis":["#004C99","#2f73b8"],
+  "Cinemex":  ["#002b57","#3c5c7c"],
+};
+const money = n => "$" + n.toLocaleString("es-MX") + " MXN";
+const pct = p => Math.round((1 - p.now / p.was) * 100);
+const $ = s => document.querySelector(s);
+
+/* fake QR generator (deterministic) */
+function qr(el, seed){
+  let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
+  let html = "";
+  for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++){
+    const corner = (x < 3 && y < 3) || (x > 5 && y < 3) || (x < 3 && y > 5);
+    const on = corner ? !(x % 6 === 1 && y % 6 === 1) : rnd() > .5;
+    html += `<i class="${on ? "" : "o"}"></i>`;
+  }
+  el.innerHTML = html;
+}
+document.querySelectorAll(".qr[data-seed]").forEach(e => qr(e, e.dataset.seed));
+
+/* ---------- Catalog render ---------- */
+let fChain = "all", fTipo = "all";
+const qtySel = {};
+function renderGrid(){
+  const g = $("#grid");
+  g.innerHTML = CATALOG.filter(p => (fChain === "all" || p.chain === fChain) && (fTipo === "all" || p.tipo === fTipo)).map(p => {
+    const [a, b] = GRADS[p.chain]; qtySel[p.id] ??= 1;
+    return `<article class="card">
+      <div class="top" style="background:linear-gradient(135deg,${a},${b})">
+        <span class="off">-${pct(p)}%</span>
+        <span class="chain">${p.chain}</span>
+        <span class="fmt">${p.fmt}</span>
+      </div>
+      <div class="body">
+        <h3>${p.name}</h3>
+        <p class="desc">${p.desc}</p>
+        <div class="price"><span class="now">$${p.now}</span><span class="was">$${p.was}</span><span class="save">Ahorras $${p.was - p.now}</span></div>
+        <div class="act">
+          <div class="qty"><button data-q="-1" data-id="${p.id}" aria-label="Menos">−</button><span id="q-${p.id}">${qtySel[p.id]}</span><button data-q="1" data-id="${p.id}" aria-label="Más">+</button></div>
+          <button class="add" data-add="${p.id}">Agregar folio</button>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+}
+renderGrid();
+$("#seg").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  $("#seg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); fChain = b.dataset.f; renderGrid(); };
+$("#seg2").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  $("#seg2").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); fTipo = b.dataset.t; renderGrid(); };
+$("#grid").onclick = e => {
+  const q = e.target.closest("[data-q]");
+  if (q){ const id = q.dataset.id; qtySel[id] = Math.min(10, Math.max(1, qtySel[id] + +q.dataset.q)); $("#q-" + id).textContent = qtySel[id]; return; }
+  const a = e.target.closest("[data-add]");
+  if (a){ const id = a.dataset.add; cart[id] = (cart[id] || 0) + qtySel[id]; updateCount();
+    a.textContent = "✓ Agregado"; a.classList.add("done");
+    setTimeout(() => { a.textContent = "Agregar folio"; a.classList.remove("done"); }, 1200);
+    toast(`${qtySel[id]} folio(s) agregado(s) a tu carrito`); }
+};
+
+/* ---------- Cart ---------- */
+const cart = {};
+const byId = id => CATALOG.find(p => p.id === id);
+const items = () => Object.entries(cart).filter(([, q]) => q > 0).map(([id, q]) => ({p: byId(id), q}));
+const totals = () => items().reduce((t, {p, q}) => (t.was += p.was * q, t.now += p.now * q, t.n += q, t), {was:0, now:0, n:0});
+function updateCount(){ const c = $("#cartCount"); c.textContent = totals().n; const b = $("#cartBtn"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
+
+let step = 0, buyer = {}, issued = [];
+const STEPS = ["Mis folios", "Datos del colaborador", "Pago", "¡Listo!"];
+function openDrawer(s = 0){ step = s; render(); $("#drawer").classList.add("on"); $("#scrim").classList.add("on"); }
+function closeDrawer(){ $("#drawer").classList.remove("on"); $("#scrim").classList.remove("on"); if (step === 3){ step = 0; } }
+$("#cartBtn").onclick = () => openDrawer(step === 3 ? 3 : 0);
+$("#drClose").onclick = closeDrawer; $("#scrim").onclick = closeDrawer;
+document.addEventListener("keydown", e => e.key === "Escape" && closeDrawer());
+
+function summary(){
+  const t = totals();
+  return `<div class="tot"><span>Precio en taquilla</span><span style="text-decoration:line-through">${money(t.was)}</span></div>
+    <div class="tot"><span>Beneficio Hellmann</span><span class="g">−${money(t.was - t.now)}</span></div>
+    <div class="tot big"><span>Total</span><span>${money(t.now)}</span></div>`;
+}
+function render(){
+  $("#drTitle").textContent = STEPS[step];
+  $("#stepper").querySelectorAll("div").forEach((d, i) => d.classList.toggle("on", i <= step));
+  const body = $("#drBody"), foot = $("#drFoot");
+  const its = items();
+
+  if (step === 0){
+    if (!its.length){
+      body.innerHTML = `<div class="empty"><b>Aún no tienes folios</b>Agrega boletos o combos desde el catálogo Hellmann.</div>`;
+      foot.innerHTML = `<a class="btn btn-primary" style="width:100%" href="#catalogo" onclick="closeDrawer()">Ir al catálogo</a>`;
+      return;
+    }
+    body.innerHTML = its.map(({p, q}) => `<div class="line">
+      <div class="sw" style="background:linear-gradient(135deg,${GRADS[p.chain][0]},${GRADS[p.chain][1]})">${p.fmt.slice(0, 4)}</div>
+      <div class="info"><b>${p.name}</b><span>${p.chain} · $${p.now} c/u · <s>$${p.was}</s></span></div>
+      <div class="qty"><button onclick="chg('${p.id}',-1)">−</button><span>${q}</span><button onclick="chg('${p.id}',1)">+</button></div>
+    </div>`).join("");
+    foot.innerHTML = summary() + `<button class="btn btn-primary" style="width:100%" onclick="go(1)">Continuar</button>`;
+  }
+
+  if (step === 1){
+    body.innerHTML = `<span class="demo-tag">Simulación</span>
+      <div class="field"><label>Nombre completo</label><input id="fName" placeholder="Ej. Ana López" value="${buyer.name || ""}"></div>
+      <div class="field"><label>Correo corporativo</label><input id="fMail" type="email" placeholder="nombre@hellmann.com" value="${buyer.mail || ""}">
+        <div class="hint">Aquí recibirás tus folios.</div></div>
+      <div class="two">
+        <div class="field"><label>No. de colaborador</label><input id="fEmp" placeholder="HWL-000000" value="${buyer.emp || ""}"></div>
+        <div class="field"><label>Sede</label><select id="fSite">
+          ${["Ciudad de México","Guadalajara, Jal.","Monterrey, N.L.","Querétaro, Qro.","Otra"].map(s => `<option ${buyer.site === s ? "selected" : ""}>${s}</option>`).join("")}
+        </select></div>
+      </div>
+      <button class="btn btn-outline" style="width:100%;margin-top:4px" onclick="autofill()">Autocompletar datos de prueba</button>`;
+    foot.innerHTML = summary() + `<div class="two"><button class="btn btn-outline" onclick="go(0)">Atrás</button><button class="btn btn-primary" onclick="saveBuyer()">Continuar al pago</button></div>`;
+  }
+
+  if (step === 2){
+    body.innerHTML = `<span class="demo-tag">Simulación · no se realizan cargos</span>
+      <label class="pay-opt"><input type="radio" name="pay" value="nomina" checked><div><b>Descuento vía nómina</b><span>Se descuenta en tu siguiente periodo de pago Hellmann.</span></div></label>
+      <label class="pay-opt"><input type="radio" name="pay" value="card"><div><b>Tarjeta de crédito o débito</b><span>Visa, Mastercard o American Express.</span></div></label>
+      <div id="cardBox" style="display:none;margin-top:10px">
+        <div class="field"><label>Número de tarjeta</label><input value="4242 4242 4242 4242"></div>
+        <div class="two"><div class="field"><label>Vencimiento</label><input value="12/29"></div><div class="field"><label>CVV</label><input value="123"></div></div>
+      </div>`;
+    body.querySelectorAll("input[name=pay]").forEach(r => r.onchange = () => $("#cardBox").style.display = r.value === "card" && r.checked ? "block" : "none");
+    foot.innerHTML = summary() + `<div class="two"><button class="btn btn-outline" onclick="go(1)">Atrás</button><button class="btn btn-primary" id="payBtn" onclick="pay()">Pagar ${money(totals().now)}</button></div>`;
+  }
+
+  if (step === 3){
+    const t = issued.reduce((a, c) => (a.was += c.p.was, a.now += c.p.now, a), {was:0, now:0});
+    body.innerHTML = `<div class="ok-hero"><div class="ck"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></div>
+        <h4>¡Tus folios están listos!</h4>
+        <p>Los enviamos a <b>${buyer.mail}</b>. Ahorraste <b style="color:var(--ok)">${money(t.was - t.now)}</b>.</p></div>
+      ${issued.map((c, i) => `<div class="code"><div class="qr" id="qr${i}"></div>
+        <div class="meta"><span>${c.p.chain} · ${c.p.name}</span><b>${c.code}</b><span>Vigente hasta ${c.exp}</span></div>
+        <button class="cp" onclick="copyCode('${c.code}')">Copiar</button></div>`).join("")}
+      <div class="redeem"><b>¿Cómo canjear?</b><ol>
+        <li>Acude a la taquilla de la cadena indicada (Cinépolis o Cinemex).</li>
+        <li>Presenta tu folio impreso o desde tu celular.</li>
+        <li>Elige película, horario y asiento. ¡Disfruta la función!</li></ol></div>`;
+    issued.forEach((c, i) => qr($("#qr" + i), c.code));
+    foot.innerHTML = `<button class="btn btn-primary" style="width:100%" onclick="restart()">Seguir comprando</button>`;
+  }
+}
+function go(s){ step = s; render(); $("#drBody").scrollTop = 0; }
+function chg(id, d){ cart[id] = Math.max(0, (cart[id] || 0) + d); updateCount(); render(); }
+function autofill(){ $("#fName").value = "Ana López"; $("#fMail").value = "ana.lopez@hellmann.com"; $("#fEmp").value = "HWL-104582"; }
+function saveBuyer(){
+  buyer = {name: $("#fName").value.trim(), mail: $("#fMail").value.trim(), emp: $("#fEmp").value.trim(), site: $("#fSite").value};
+  if (!buyer.name || !/^\S+@\S+\.\S+$/.test(buyer.mail) || !buyer.emp){ toast("Completa nombre, correo y número de colaborador"); return; }
+  go(2);
+}
+function code(prefix){
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const r = n => Array.from({length:n}, () => A[Math.floor(Math.random() * A.length)]).join("");
+  return `${prefix}-${r(4)}-${r(4)}`;
+}
+function pay(){
+  const b = $("#payBtn"); b.disabled = true; b.innerHTML = `<span class="spin"></span> Procesando…`;
+  setTimeout(() => {
+    const exp = new Date(); exp.setMonth(exp.getMonth() + 6);
+    const expS = exp.toLocaleDateString("es-MX", {day:"numeric", month:"long", year:"numeric"});
+    issued = [];
+    items().forEach(({p, q}) => { for (let i = 0; i < q; i++) issued.push({p, code: code(p.chain === "Cinépolis" ? "HCP" : "HCX"), exp: expS}); });
+    for (const k in cart) delete cart[k];
+    $("#cartCount").textContent = 0;
+    go(3);
+  }, 1400);
+}
+function restart(){ step = 0; closeDrawer(); location.hash = "#catalogo"; }
+function copyCode(c){ (navigator.clipboard?.writeText(c) || Promise.reject()).then(() => toast("Folio copiado: " + c), () => toast("Folio: " + c)); }
+let tt; function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2000); }
+
+/* ---------- Savings calculator ---------- */
+const avgSave = Math.round(CATALOG.filter(p => p.fmt === "2D").reduce((s, p) => s + (p.was - p.now), 0) / 2);
+function calc(){
+  const v = +$("#r1").value, p = +$("#r2").value;
+  $("#v1").textContent = v; $("#v2").textContent = p;
+  const y = v * p * 12 * avgSave;
+  $("#saveYear").textContent = "$" + y.toLocaleString("es-MX");
+  $("#saveDetail").textContent = `${v * p * 12} boletos 2D al año · ahorro promedio de $${avgSave} por boleto`;
+}
+$("#r1").oninput = $("#r2").oninput = calc; calc();
+</script>
+</body>
+</html>
